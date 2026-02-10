@@ -1,0 +1,3469 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SMAN 1 Tarakan | Portal Ekskul Premium</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Merriweather:wght@300;400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://unpkg.com/xlsx/dist/xlsx.full.min.js"></script>
+
+    <style>
+        :root {
+            --primary: #1e88e5; /* Biru langit yang cerah */
+            --primary-light: #64b5f6; /* Biru langit muda */
+            --primary-dark: #1565c0; /* Biru langit tua */
+            --secondary: #4fc3f7; /* Biru muda */
+            --accent: #ff9800; /* Oranye untuk aksen */
+            --accent-light: #ffb74d;
+            --success: #4caf50;
+            --info: #29b6f6;
+            --danger: #f44336;
+            --warning: #ffa726;
+            --bg: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%); /* Latar biru langit */
+            --card-bg: linear-gradient(145deg, #ffffff, #e3f2fd);
+            --text: #1a237e; /* Biru tua untuk teks */
+            --text-light: #5c6bc0;
+            --shadow: 0 10px 30px rgba(30, 136, 229, 0.15);
+            --shadow-hover: 0 20px 40px rgba(30, 136, 229, 0.25);
+        }
+
+        body {
+            font-family: 'Merriweather', serif;
+            background: var(--bg);
+            color: var(--text);
+            overflow-x: hidden;
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'Playfair Display', serif;
+            font-weight: 700;
+            color: var(--primary-dark);
+            margin-bottom: 1rem;
+        }
+
+        .text-muted {
+            color: var(--text-light) !important;
+        }
+        
+        .text-primary {
+            color: var(--primary) !important;
+        }
+        
+        .text-danger {
+            color: var(--danger) !important;
+        }
+        
+        .text-warning {
+            color: var(--warning) !important;
+        }
+        
+        .text-success {
+            color: var(--success) !important;
+        }
+
+        /* ==================== LOGO STYLING WITH FRAME ==================== */
+        .school-logo {
+            height: 50px;
+            width: 50px;
+            margin-right: 10px;
+            border-radius: 12px;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            padding: 6px;
+            background: linear-gradient(145deg, #ffffff, #e3f2fd);
+            box-shadow: 
+                0 4px 15px rgba(30, 136, 229, 0.15),
+                inset 0 2px 4px rgba(255, 255, 255, 0.8),
+                inset 0 -2px 4px rgba(30, 136, 229, 0.1);
+            border: 2px solid var(--primary-light);
+            position: relative;
+            overflow: hidden;
+            object-fit: contain;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .school-logo::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transform: rotate(45deg);
+            transition: transform 0.6s;
+        }
+
+        .school-logo:hover::before {
+            transform: rotate(45deg) translate(50%, 50%);
+        }
+
+        .school-logo:hover {
+            transform: scale(1.05) rotate(5deg);
+            box-shadow: 
+                0 8px 25px rgba(30, 136, 229, 0.25),
+                inset 0 2px 4px rgba(255, 255, 255, 0.9),
+                inset 0 -2px 4px rgba(30, 136, 229, 0.15);
+            border-color: var(--accent);
+        }
+
+        /* Logo di portal overlay (pintu gerbang) */
+        #gate-overlay .school-logo {
+            height: 90px;
+            width: 90px;
+            border-radius: 20px;
+            padding: 10px;
+            background: linear-gradient(145deg, rgba(255,255,255,0.95), rgba(255,255,255,0.85));
+            box-shadow: 
+                0 0 0 3px var(--primary),
+                0 0 0 6px var(--accent),
+                0 20px 40px rgba(0,0,0,0.3),
+                inset 0 4px 8px rgba(255, 255, 255, 0.9),
+                inset 0 -4px 8px rgba(30, 136, 229, 0.2);
+            border: 4px solid white;
+            animation: logoFloat 4s ease-in-out infinite;
+        }
+
+        @keyframes logoFloat {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-10px) rotate(2deg); }
+        }
+
+        /* Logo di gate content (tengah portal) */
+        .gate-content .school-logo {
+            height: 140px;
+            width: 140px;
+            border-radius: 25px;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.2);
+            box-shadow: 
+                0 0 0 5px rgba(255, 255, 255, 0.3),
+                0 0 0 10px rgba(255, 152, 0, 0.4),
+                0 30px 60px rgba(0,0,0,0.5),
+                inset 0 6px 12px rgba(255, 255, 255, 0.4),
+                inset 0 -6px 12px rgba(30, 136, 229, 0.3);
+            border: 6px solid rgba(255, 255, 255, 0.5);
+            backdrop-filter: blur(20px);
+        }
+
+        /* Logo di footer */
+        .footer .school-logo {
+            height: 45px;
+            width: 45px;
+            border-radius: 10px;
+            padding: 5px;
+            background: rgba(255, 255, 255, 0.15);
+            box-shadow: 
+                0 0 0 2px rgba(255, 255, 255, 0.3),
+                0 5px 15px rgba(0,0,0,0.2),
+                inset 0 2px 4px rgba(255, 255, 255, 0.2),
+                inset 0 -2px 4px rgba(0,0,0,0.1);
+            border: 2px solid rgba(255, 255, 255, 0.4);
+        }
+
+        /* Custom Cursor */
+        .cursor-dot {
+            width: 10px;
+            height: 24px;
+            background: var(--accent);
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            mix-blend-mode: difference;
+            transition: transform 0.1s ease;
+            transform: translate(-50%, -50%);
+            border-radius: 2px;
+        }
+
+        .cursor-outline {
+            width: 36px;
+            height: 36px;
+            border: 2px solid var(--primary);
+            position: fixed;
+            pointer-events: none;
+            z-index: 9998;
+            transition: all 0.3s ease-out;
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .click-effect {
+            position: fixed;
+            width: 100px;
+            height: 100px;
+            border: 3px solid var(--accent);
+            pointer-events: none;
+            z-index: 9997;
+            animation: ripple 0.6s ease-out;
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+        }
+
+        @keyframes ripple {
+            0% { transform: translate(-50%, -50%) scale(0.1); opacity: 1; }
+            100% { transform: translate(-50%, -50%) scale(1); opacity: 0; }
+        }
+
+        /* Particles Background */
+        #particles-js {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+
+        /* --- PORTAL OVERLAY --- */
+        #gate-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(45deg, #0A2540, #1e88e5, #64b5f6);
+            background-size: 300% 300%;
+            animation: gradientBG 10s ease infinite;
+            overflow: hidden;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .gate-door {
+            position: absolute;
+            top: 0;
+            width: 51%;
+            height: 100%;
+            background: linear-gradient(135deg, var(--primary-dark), #0A2540);
+            transition: 1.5s cubic-bezier(0.7, 0, 0.3, 1);
+            z-index: 1;
+            box-shadow: 0 0 80px rgba(30, 136, 229, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .gate-left {
+            left: 0;
+            border-right: 8px solid var(--accent);
+            clip-path: polygon(0 0, 100% 0, 90% 100%, 0 100%);
+        }
+
+        .gate-right {
+            right: 0;
+            border-left: 8px solid var(--accent);
+            clip-path: polygon(10% 0, 100% 0, 100% 100%, 0 100%);
+        }
+
+        .gate-door::before {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transform: translateX(-100%);
+            animation: doorShimmer 3s infinite;
+        }
+
+        @keyframes doorShimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        .gate-content {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+            color: white;
+            padding: 60px 50px;
+            border-radius: 30px;
+            background: rgba(30, 136, 229, 0.95);
+            backdrop-filter: blur(30px);
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 0 100px rgba(30, 136, 229, 0.6);
+            animation: pulse 2s infinite, float 6s ease-in-out infinite;
+            max-width: 90%;
+            margin: 0 20px;
+            overflow: hidden;
+        }
+
+        .gate-content::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            z-index: -1;
+        }
+
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 0 80px rgba(30, 136, 229, 0.6); }
+            50% { box-shadow: 0 0 120px rgba(30, 136, 229, 0.8); }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .open-left { 
+            transform: translateX(-100%) rotate(-15deg); 
+            opacity: 0;
+            filter: blur(10px);
+        }
+        .open-right { 
+            transform: translateX(100%) rotate(15deg); 
+            opacity: 0;
+            filter: blur(10px);
+        }
+
+        /* --- NAVBAR --- */
+        .navbar {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            border-bottom: 6px solid var(--accent);
+            box-shadow: var(--shadow);
+            backdrop-filter: blur(10px);
+            padding: 15px 0;
+        }
+
+        .nav-link {
+            font-weight: 600;
+            color: white !important;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            padding: 10px 20px !important;
+            border-radius: 50px;
+            margin: 0 5px;
+            position: relative;
+            overflow: hidden;
+            font-family: 'Merriweather', serif;
+            white-space: nowrap;
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .nav-link::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transition: left 0.5s;
+        }
+
+        .nav-link:hover::before {
+            left: 100%;
+        }
+
+        .nav-link:hover {
+            color: white !important;
+            transform: translateY(-3px);
+            background: rgba(255, 255, 255, 0.2);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .nav-link.active {
+            background: var(--accent);
+            color: white !important;
+            box-shadow: 0 5px 15px rgba(255, 152, 0, 0.4);
+            transform: translateY(-2px);
+        }
+
+        /* --- INTERACTIVE CARDS --- */
+        .eskul-card {
+            border: none;
+            border-radius: 20px;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            background: var(--card-bg);
+            padding: 25px 20px 70px 20px !important;
+            text-align: center;
+            box-shadow: var(--shadow);
+            cursor: pointer;
+            height: 100%;
+            position: relative;
+            overflow: hidden;
+            border-left: 6px solid var(--primary);
+            margin-bottom: 25px;
+            min-height: 300px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .eskul-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transition: left 0.7s;
+        }
+
+        .eskul-card:hover::before {
+            left: 100%;
+        }
+
+        .eskul-card:hover {
+            transform: translateY(-10px) scale(1.03);
+            box-shadow: var(--shadow-hover);
+            border-left: 6px solid var(--accent);
+        }
+
+        .icon-box {
+            width: 80px;
+            height: 80px;
+            line-height: 80px;
+            border-radius: 20px;
+            margin: 0 auto 15px;
+            font-size: 2.2rem;
+            transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            background: linear-gradient(145deg, #ffffff, #e3f2fd);
+            box-shadow: 5px 5px 15px rgba(30, 136, 229, 0.1),
+                        -5px -5px 15px rgba(255, 255, 255, 0.8);
+            position: relative;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        .icon-box::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(255,255,255,0.3), transparent);
+            border-radius: 20px;
+        }
+
+        .eskul-card:hover .icon-box {
+            transform: rotate(15deg) scale(1.1);
+            box-shadow: 10px 10px 30px rgba(30, 136, 229, 0.2),
+                        -10px -10px 30px rgba(255, 255, 255, 0.9);
+        }
+
+        /* Category Badge */
+        .category-badge {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 0.7rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            font-family: 'Merriweather', serif;
+            z-index: 2;
+            border: 1px solid rgba(0,0,0,0.1);
+            max-width: 80px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* Vote Button */
+        .vote-btn {
+            position: absolute;
+            bottom: 15px;
+            right: 15px;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.95);
+            border: 2px solid var(--accent);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text);
+            cursor: pointer;
+            transition: all 0.3s;
+            z-index: 10;
+        }
+
+        .vote-btn:hover {
+            background: var(--accent);
+            color: white;
+            transform: scale(1.1);
+        }
+
+        .vote-btn.active {
+            background: var(--accent);
+            color: white;
+        }
+
+        /* Vote Count */
+        .vote-count {
+            position: absolute;
+            bottom: 15px;
+            left: 15px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            color: var(--primary-dark);
+            background: rgba(255, 255, 255, 0.95);
+            padding: 4px 10px;
+            border-radius: 15px;
+            border: 1px solid rgba(0,0,0,0.1);
+            z-index: 2;
+            min-width: 60px;
+            text-align: center;
+        }
+
+        /* Card content spacing */
+        .eskul-card h5 {
+            margin: 10px 0 5px;
+            font-size: 1.2rem;
+            min-height: 2.8rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            line-height: 1.4;
+        }
+        
+        .eskul-card p {
+            margin-bottom: 10px;
+            font-size: 0.9rem;
+            min-height: 1.5rem;
+            line-height: 1.3;
+        }
+
+        /* --- POPULAR ESKUL SECTION IMPROVED --- */
+        .popular-card {
+            background: linear-gradient(145deg, #FFFFFF, #E3F2FD);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow);
+            border-left: 5px solid var(--accent);
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .popular-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 5px;
+            height: 100%;
+            background: var(--primary);
+        }
+
+        .popular-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .rank-badge {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+            color: white;
+            margin-right: 15px;
+            flex-shrink: 0;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+
+        .rank-1 { background: linear-gradient(135deg, #FFD700, #FFA500); }
+        .rank-2 { background: linear-gradient(135deg, #C0C0C0, #A0A0A0); }
+        .rank-3 { background: linear-gradient(135deg, #CD7F32, #A0522D); }
+        .rank-other { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); }
+
+        /* Progress bar for popularity */
+        .popularity-bar {
+            height: 8px;
+            background: rgba(0,0,0,0.1);
+            border-radius: 4px;
+            margin-top: 5px;
+            overflow: hidden;
+        }
+
+        .popularity-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            border-radius: 4px;
+            transition: width 1s ease;
+        }
+
+        /* --- CHART STYLING IMPROVED --- */
+        .chart-container {
+            background: linear-gradient(145deg, #ffffff, #f0f7ff);
+            border-radius: 15px;
+            padding: 25px 20px;
+            box-shadow: var(--shadow);
+            margin-bottom: 30px;
+            overflow: hidden;
+            border: 1px solid rgba(30, 136, 229, 0.1);
+        }
+        
+        .chart-container h4 {
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+            color: var(--primary-dark);
+            border-bottom: 2px solid var(--primary);
+            padding-bottom: 10px;
+        }
+
+        .stat-box {
+            background: linear-gradient(135deg, var(--primary-light), var(--primary));
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 8px 20px rgba(30, 136, 229, 0.2);
+            transition: all 0.3s;
+        }
+
+        .stat-box:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 25px rgba(30, 136, 229, 0.3);
+        }
+
+        .stat-box .stat-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .stat-box .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        /* --- QUIZ STYLING --- */
+        .quiz-option {
+            border: 3px solid rgba(226, 232, 240, 0.5);
+            border-radius: 12px;
+            padding: 18px;
+            margin-bottom: 15px;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            font-weight: 600;
+            background: var(--card-bg);
+            position: relative;
+            overflow: hidden;
+            font-family: 'Merriweather', serif;
+            color: var(--text);
+        }
+
+        .quiz-option::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, transparent, rgba(255, 152, 0, 0.1), transparent);
+            transform: translateX(-100%);
+            transition: transform 0.6s;
+        }
+
+        .quiz-option:hover::before {
+            transform: translateX(100%);
+        }
+
+        .quiz-option:hover {
+            background: linear-gradient(145deg, #ffffff, #e7f5ff);
+            border-color: var(--primary);
+            transform: translateX(10px) scale(1.02);
+            box-shadow: var(--shadow);
+        }
+
+        .quiz-option.selected {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            border-color: var(--accent);
+            transform: scale(1.05);
+            box-shadow: 0 10px 30px rgba(30, 136, 229, 0.3);
+        }
+
+        /* --- MODAL CUSTOM --- */
+        .modal.fade .modal-dialog {
+            transform: translateY(50px) scale(0.8);
+            opacity: 0;
+            transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .modal.show .modal-dialog {
+            transform: translateY(0) scale(1);
+            opacity: 1;
+        }
+
+        .modal-content {
+            border-radius: 25px;
+            border: 3px solid var(--accent);
+            overflow: hidden;
+            background: linear-gradient(145deg, #ffffff, #e3f2fd);
+            box-shadow: var(--shadow-hover);
+        }
+        
+        .modal-body {
+            padding: 30px;
+        }
+
+        .achievement-badge {
+            background: linear-gradient(135deg, #FFF3E0, #FFE0B2);
+            border: 2px dashed var(--accent);
+            padding: 12px;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            margin-top: 10px;
+            display: flex;
+            align-items: center;
+            box-shadow: 0 5px 15px rgba(255, 152, 0, 0.2);
+            animation: shimmer 2s infinite;
+            font-family: 'Merriweather', serif;
+            color: var(--text);
+        }
+
+        @keyframes shimmer {
+            0%, 100% { background-position: -200px 0; }
+            50% { background-position: 200px 0; }
+        }
+
+        /* Progress Bar */
+        .progress {
+            height: 8px;
+            border-radius: 10px;
+            margin: 20px 0;
+            overflow: hidden;
+            background: rgba(30, 136, 229, 0.1);
+        }
+
+        .progress-bar {
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            border-radius: 10px;
+            transition: width 0.6s ease;
+        }
+
+        /* Floating Elements */
+        .floating {
+            animation: floating 3s ease-in-out infinite;
+        }
+
+        @keyframes floating {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+
+        /* Footer */
+        .footer {
+            background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+            color: white;
+            padding: 40px 0 30px;
+            margin-top: 80px;
+            border-top: 6px solid var(--accent);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .footer::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0,0 L100,0 L100,100 Z" fill="rgba(255,255,255,0.05)"/></svg>');
+            background-size: cover;
+        }
+        
+        .footer h4, .footer h5 {
+            color: white;
+        }
+        
+        .footer p {
+            color: rgba(255, 255, 255, 0.9);
+            margin-bottom: 10px;
+        }
+        
+        .footer .display-6 {
+            color: white;
+        }
+
+        /* Reminder Styling */
+        .reminder-card {
+            background: linear-gradient(135deg, #FFF3E0, #FFE0B2);
+            border: 2px solid var(--accent);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 5px 15px rgba(255, 152, 0, 0.2);
+        }
+
+        .hidden { display: none !important; }
+        .gradient-text { 
+            background: linear-gradient(45deg, var(--primary-dark), var(--accent)); 
+            -webkit-background-clip: text; 
+            -webkit-text-fill-color: transparent;
+            font-family: 'Playfair Display', serif;
+            display: inline-block;
+        }
+
+        /* Tab Content */
+        .tab-content {
+            min-height: 70vh;
+            padding-top: 30px;
+            padding-bottom: 50px;
+        }
+        
+        .container {
+            max-width: 1200px;
+        }
+
+        /* Button Styling */
+        .btn-custom {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            border: none;
+            border-radius: 50px;
+            padding: 12px 30px;
+            font-weight: bold;
+            transition: all 0.3s;
+            font-family: 'Merriweather', serif;
+            box-shadow: 0 5px 15px rgba(30, 136, 229, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-custom::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .btn-custom:hover::before {
+            left: 100%;
+        }
+
+        .btn-custom:hover {
+            background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+            color: white;
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(30, 136, 229, 0.3);
+        }
+        
+        .btn-custom:active {
+            transform: translateY(-1px);
+        }
+
+        /* Export Button */
+        .export-btn {
+            background: linear-gradient(135deg, var(--success), #43a047);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            padding: 10px 25px;
+            font-weight: bold;
+            transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(76, 175, 80, 0.2);
+        }
+
+        .export-btn:hover {
+            background: linear-gradient(135deg, #43a047, var(--success));
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(76, 175, 80, 0.3);
+        }
+
+        /* Selected Eskul Counter */
+        .selected-counter {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: var(--primary);
+            color: white;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.5rem;
+            box-shadow: 0 10px 30px rgba(30, 136, 229, 0.3);
+            z-index: 100;
+            border: 3px solid var(--accent);
+            cursor: pointer;
+            transition: all 0.3s;
+            animation: pulse-counter 2s infinite;
+        }
+
+        @keyframes pulse-counter {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .selected-counter:hover {
+            transform: scale(1.2);
+            background: var(--accent);
+        }
+
+        /* Form elements */
+        .form-control, .form-select {
+            border-radius: 10px;
+            padding: 12px 15px;
+            border: 2px solid #bbdefb;
+            transition: all 0.3s;
+            font-family: 'Merriweather', serif;
+            background: white;
+        }
+        
+        .form-control:focus, .form-select:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 0.25rem rgba(255, 152, 0, 0.25);
+        }
+        
+        .form-label {
+            font-weight: 600;
+            color: var(--primary-dark);
+            margin-bottom: 8px;
+        }
+        
+        .form-text {
+            color: var(--text-light);
+            font-size: 0.9rem;
+            margin-top: 5px;
+        }
+
+        /* Badge styling */
+        .badge {
+            font-weight: 600;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+        }
+
+        /* Alert boxes */
+        .alert {
+            border-radius: 12px;
+            border: 2px solid transparent;
+            padding: 15px;
+        }
+        
+        .alert-info {
+            background-color: #E3F2FD;
+            border-color: #2196F3;
+            color: #0D47A1;
+        }
+        
+        .alert-warning {
+            background-color: #FFF3E0;
+            border-color: #FF9800;
+            color: #E65100;
+        }
+        
+        .alert-primary {
+            background-color: #E3F2FD;
+            border-color: #2196F3;
+            color: #0D47A1;
+        }
+
+        /* Card containers */
+        .card {
+            border: none;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+        }
+
+        /* Dashboard Stats */
+        .dashboard-stats {
+            background: linear-gradient(135deg, var(--primary-light), var(--primary));
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            box-shadow: var(--shadow);
+        }
+
+        /* New: Registration Chart Container */
+        .registration-chart-container {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: var(--shadow);
+            margin-bottom: 30px;
+        }
+
+        /* Responsive fixes */
+        @media (max-width: 768px) {
+            .gate-content {
+                padding: 30px 20px;
+            }
+            
+            .nav-link {
+                padding: 8px 15px !important;
+                font-size: 0.9rem;
+            }
+            
+            .eskul-card {
+                min-height: 280px;
+                padding: 20px 15px 60px 15px !important;
+            }
+            
+            .eskul-card h5 {
+                font-size: 1.1rem;
+                min-height: 2.5rem;
+            }
+            
+            .category-badge {
+                font-size: 0.6rem;
+                padding: 4px 8px;
+                max-width: 70px;
+            }
+            
+            .chart-container {
+                padding: 20px 15px;
+            }
+            
+            .footer .row > div {
+                margin-bottom: 25px;
+            }
+            
+            .selected-counter {
+                width: 50px;
+                height: 50px;
+                font-size: 1.2rem;
+                bottom: 15px;
+                right: 15px;
+            }
+        }
+        
+        @media (max-width: 576px) {
+            .navbar-brand {
+                font-size: 1.2rem !important;
+            }
+            
+            .display-6 {
+                font-size: 1.8rem;
+            }
+            
+            .eskul-card {
+                min-height: 260px;
+            }
+            
+            .icon-box {
+                width: 70px;
+                height: 70px;
+                line-height: 70px;
+                font-size: 1.8rem;
+            }
+        }
+
+        /* Grid spacing fixes */
+        .row.g-4 {
+            margin-left: -12px;
+            margin-right: -12px;
+        }
+        
+        .row.g-4 > [class*="col-"] {
+            padding-left: 12px;
+            padding-right: 12px;
+        }
+
+        /* Prevent text overflow */
+        .text-truncate-2 {
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        
+        .text-truncate-3 {
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        
+        .text-truncate {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        
+        /* WhatsApp Button */
+        .whatsapp-btn {
+            background: linear-gradient(135deg, #25D366, #128C7E);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            padding: 12px 25px;
+            font-weight: bold;
+            transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(37, 211, 102, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        .whatsapp-btn:hover {
+            background: linear-gradient(135deg, #128C7E, #25D366);
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(37, 211, 102, 0.3);
+            color: white;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Custom Cursor -->
+    <div class="cursor-dot"></div>
+    <div class="cursor-outline"></div>
+
+    <!-- Particles Background -->
+    <div id="particles-js"></div>
+
+    <!-- Portal Overlay - IMPROVED -->
+    <div id="gate-overlay">
+        <div class="gate-door gate-left" id="leftDoor">
+            <div class="text-white text-center p-4" style="opacity: 0.8;">
+                <img src="SMA.png" 
+                     alt="SMAN 1 Tarakan Logo" class="school-logo" style="height: 80px; margin-bottom: 15px;">
+                <h4>SMAN 1 TARAKAN</h4>
+                <p class="small">Portal Digital</p>
+            </div>
+        </div>
+        <div class="gate-door gate-right" id="rightDoor">
+            <div class="text-white text-center p-4" style="opacity: 0.8;">
+                <i class="fas fa-trophy fa-3x mb-3"></i>
+                <h4>EKSTRAKURIKULER</h4>
+                <p class="small">Berkualitas</p>
+            </div>
+        </div>
+        <div class="gate-content animate__animated animate__fadeIn" id="gateContent">
+            <div class="floating mb-4">
+                <img src="SMA.png" alt="SMAN 1 Tarakan Logo" class="school-logo" style="height: 120px;">
+            </div>
+            <h1 class="display-4 fw-bold mb-3" style="color: white; text-shadow: 0 2px 10px rgba(0,0,0,0.2);">PORTAL ESKUL</h1>
+            <p class="lead mb-4 fs-4" style="color: rgba(255,255,255,0.9); text-shadow: 0 1px 5px rgba(0,0,0,0.1);">SMAN 1 TARAKAN</p>
+            <p class="mb-4" style="color: rgba(255,255,255,0.8);">Platform Digital Ekstrakurikuler Terpadu</p>
+            <button class="btn btn-lg px-5 py-3 fw-bold shadow-lg" onclick="unlockGate()" 
+                    style="background: linear-gradient(135deg, #ff9800, #ff5722); color: white; border: none; border-radius: 50px;">
+                MASUK PORTAL <i class="fa-solid fa-arrow-right ms-2"></i>
+            </button>
+            <p class="mt-3" style="color: rgba(255,255,255,0.7); font-size: 0.9rem;">Platform Digital Kegiatan Siswa</p>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark sticky-top">
+        <div class="container">
+            <a class="navbar-brand fw-bold fs-3 d-flex align-items-center">
+                <img src="SMA.png" alt="SMAN 1 Tarakan Logo" class="school-logo">
+                <span>PORTAL ESKUL SMANSA</span>
+            </a>
+            <div class="ms-auto d-flex gap-2">
+                <a class="nav-link active" id="nav-home" onclick="showTab('home')">
+                    <i class="fas fa-compass me-2"></i>Beranda
+                </a>
+                <a class="nav-link" id="nav-popular" onclick="showTab('popular')">
+                    <i class="fas fa-chart-line me-2"></i>Statistik
+                </a>
+                <a class="nav-link" id="nav-quiz" onclick="showTab('quiz')">
+                    <i class="fas fa-brain me-2"></i>Tes Minat
+                </a>
+                <a class="nav-link" id="nav-daftar" onclick="showTab('daftar')">
+                    <i class="fas fa-user-plus me-2"></i>Pendaftaran
+                </a>
+                <a class="nav-link" id="nav-reminder" onclick="showTab('reminder')">
+                    <i class="fas fa-bell me-2"></i>Pengingat
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Home Tab -->
+    <div id="tab-home" class="tab-content py-5 animate__animated animate__fadeInUp">
+        <div class="container">
+            <div class="text-center mb-5">
+                <h2 class="fw-bold gradient-text display-6 mb-3">Pilihan Ekstrakurikuler</h2>
+                <p class="text-muted fs-5">Klik eskul untuk detail lengkap, atau beri vote untuk eskul favoritmu</p>
+                <div class="d-flex justify-content-center gap-3 mb-4 flex-wrap">
+                    <span class="badge" style="background: var(--primary); padding: 8px 16px;">20+ Eskul</span>
+                    <span class="badge" style="background: var(--accent); padding: 8px 16px;">4 Kategori</span>
+                    <span class="badge" style="background: var(--success); color: white; padding: 8px 16px;">150+ Prestasi</span>
+                </div>
+            </div>
+            <div id="eskulGrid" class="row g-4"></div>
+        </div>
+    </div>
+
+    <!-- Popular Tab - IMPROVED -->
+    <div id="tab-popular" class="tab-content py-5 hidden">
+        <div class="container">
+            <div class="text-center mb-5">
+                <h2 class="fw-bold gradient-text display-6 mb-3">Statistik & Analisis</h2>
+                <p class="text-muted fs-5">Data terkini berdasarkan jumlah vote dan pendaftar eskul</p>
+            </div>
+            
+            <!-- Dashboard Stats -->
+            <div class="dashboard-stats">
+                <div class="row">
+                    <div class="col-md-3 col-6 mb-3">
+                        <div class="stat-box">
+                            <div class="stat-number" id="totalRegistrantsStat">0</div>
+                            <div class="stat-label">Total Pendaftar</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-6 mb-3">
+                        <div class="stat-box">
+                            <div class="stat-number" id="totalVotesStat">0</div>
+                            <div class="stat-label">Total Vote</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-6 mb-3">
+                        <div class="stat-box">
+                            <div class="stat-number" id="totalEskulStat">0</div>
+                            <div class="stat-label">Jumlah Eskul</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-6 mb-3">
+                        <div class="stat-box">
+                            <div class="stat-number" id="avgRegistrantsStat">0</div>
+                            <div class="stat-label">Rata-rata Pendaftar</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="row mb-5">
+                <div class="col-lg-8">
+                    <div class="chart-container">
+                        <h4 class="fw-bold mb-4"><i class="fas fa-chart-bar me-2"></i>Statistik Popularitas Eskul</h4>
+                        <canvas id="popularityChart"></canvas>
+                        <div class="mt-3 text-center">
+                            <div class="btn-group btn-group-sm">
+                                <button class="btn btn-outline-primary active" onclick="updateChartType('bar')">Batang</button>
+                                <button class="btn btn-outline-primary" onclick="updateChartType('line')">Garis</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4">
+                    <div class="chart-container">
+                        <h4 class="fw-bold mb-4"><i class="fas fa-chart-pie me-2"></i>Distribusi Kategori</h4>
+                        <canvas id="categoryChart"></canvas>
+                        <div class="mt-3">
+                            <h6>Legenda Kategori:</h6>
+                            <div class="row small">
+                                <div class="col-6">
+                                    <div class="d-flex align-items-center mb-1">
+                                        <div class="color-box" style="background: #ff9800; width: 12px; height: 12px; border-radius: 2px; margin-right: 5px;"></div>
+                                        <span>Olahraga</span>
+                                    </div>
+                                    <div class="d-flex align-items-center mb-1">
+                                        <div class="color-box" style="background: #1565c0; width: 12px; height: 12px; border-radius: 2px; margin-right: 5px;"></div>
+                                        <span>Akademik</span>
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="d-flex align-items-center mb-1">
+                                        <div class="color-box" style="background: #c62828; width: 12px; height: 12px; border-radius: 2px; margin-right: 5px;"></div>
+                                        <span>Wawasan</span>
+                                    </div>
+                                    <div class="d-flex align-items-center mb-1">
+                                        <div class="color-box" style="background: #2e7d32; width: 12px; height: 12px; border-radius: 2px; margin-right: 5px;"></div>
+                                        <span>Sosial</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- NEW: Registration Chart -->
+            <div class="row mb-5">
+                <div class="col-12">
+                    <div class="chart-container">
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <h4 class="fw-bold mb-0"><i class="fas fa-users me-2"></i>Diagram Pendaftar Terbanyak</h4>
+                            <button class="btn btn-sm btn-primary" onclick="refreshCharts()">
+                                <i class="fas fa-sync-alt me-1"></i> Refresh
+                            </button>
+                        </div>
+                        <canvas id="registrationChart" height="100"></canvas>
+                        <div class="mt-3 text-muted small">
+                            <i class="fas fa-info-circle me-1"></i> Data menunjukkan 10 eskul dengan jumlah pendaftar terbanyak
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="col-lg-8">
+                    <div class="chart-container">
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <h4 class="fw-bold mb-0"><i class="fas fa-trophy me-2"></i>Top 10 Eskul Terpopuler</h4>
+                            <div class="btn-group">
+                                <button class="btn btn-sm btn-outline-primary active" onclick="sortPopular('votes')">By Votes</button>
+                                <button class="btn btn-sm btn-outline-primary" onclick="sortPopular('registrants')">By Pendaftar</button>
+                            </div>
+                        </div>
+                        <div id="popularList"></div>
+                    </div>
+                </div>
+                
+                <div class="col-lg-4">
+                    <div class="chart-container">
+                        <h4 class="fw-bold mb-4"><i class="fas fa-download me-2"></i>Ekspor Data</h4>
+                        <div class="mb-4">
+                            <div class="d-grid gap-2">
+                                <button class="btn export-btn" onclick="exportToExcel()">
+                                    <i class="fas fa-file-excel me-2"></i>Export ke Excel
+                                </button>
+                                <button class="btn btn-custom" onclick="exportToPDF()">
+                                    <i class="fas fa-file-pdf me-2"></i>Export ke PDF
+                                </button>
+                                <button class="btn whatsapp-btn" onclick="exportToWhatsApp()">
+                                    <i class="fab fa-whatsapp me-2"></i>Kirim via WhatsApp
+                                </button>
+                            </div>
+                            <p class="small text-muted mt-2">Data dapat diekspor untuk keperluan administrasi sekolah</p>
+                        </div>
+                        
+                        <div class="mt-4">
+                            <h5 class="fw-bold mb-3"><i class="fas fa-filter me-2"></i>Filter Kategori</h5>
+                            <div class="btn-group-vertical w-100">
+                                <button class="btn btn-sm btn-outline-primary text-start mb-1 active" onclick="filterPopular('all')">
+                                    <i class="fas fa-layer-group me-2"></i>Semua Kategori
+                                </button>
+                                <button class="btn btn-sm btn-outline-primary text-start mb-1" onclick="filterPopular('olahraga')">
+                                    <i class="fas fa-running me-2"></i>Olahraga
+                                </button>
+                                <button class="btn btn-sm btn-outline-primary text-start mb-1" onclick="filterPopular('akademik')">
+                                    <i class="fas fa-graduation-cap me-2"></i>Akademik
+                                </button>
+                                <button class="btn btn-sm btn-outline-primary text-start mb-1" onclick="filterPopular('wawasan')">
+                                    <i class="fas fa-lightbulb me-2"></i>Wawasan
+                                </button>
+                                <button class="btn btn-sm btn-outline-primary text-start" onclick="filterPopular('sosial')">
+                                    <i class="fas fa-hands-helping me-2"></i>Sosial
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-4">
+                            <h5 class="fw-bold mb-3"><i class="fas fa-chart-line me-2"></i>Trend Bulanan</h5>
+                            <canvas id="monthlyTrendChart" height="150"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quiz Tab -->
+    <div id="tab-quiz" class="tab-content py-5 hidden">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-md-8">
+                    <div class="card border-0 shadow-lg p-5 rounded-5 animate__animated animate__zoomIn" style="background: linear-gradient(145deg, #ffffff, #e3f2fd);">
+                        <div id="quiz-start" class="text-center">
+                            <div class="icon-box mb-4 mx-auto" style="background: linear-gradient(135deg, var(--primary), var(--accent)); color: white;">
+                                <i class="fas fa-brain"></i>
+                            </div>
+                            <h2 class="fw-bold gradient-text mb-4">Analisis Minat Bakat</h2>
+                            <p class="text-muted mb-4 fs-5">Jawab 3 pertanyaan singkat untuk menemukan komunitas yang paling cocok dengan kepribadian dan bakatmu.</p>
+                            <button class="btn btn-custom btn-lg w-100 py-3 fw-bold shadow" onclick="startQuiz()">
+                                Mulai Analisis <i class="fas fa-play ms-2"></i>
+                            </button>
+                        </div>
+                        
+                        <div id="quiz-main" class="hidden">
+                            <div class="d-flex justify-content-between align-items-center mb-4">
+                                <h5 id="q-count" class="text-primary fw-bold mb-0"></h5>
+                                <div class="progress" style="width: 70%;">
+                                    <div id="quiz-progress" class="progress-bar" style="width: 0%"></div>
+                                </div>
+                            </div>
+                            <h4 id="q-text" class="fw-bold mb-4 text-center"></h4>
+                            <div id="q-options" class="d-grid gap-3"></div>
+                            <div class="text-center mt-4">
+                                <button id="next-btn" class="btn btn-custom px-5 py-3 fw-bold hidden" onclick="nextQuestion()">
+                                    Selanjutnya <i class="fas fa-arrow-right ms-2"></i>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div id="quiz-result" class="hidden text-center">
+                            <div class="icon-box mb-4 mx-auto" style="width: 120px; height: 120px; line-height: 120px; font-size: 3rem;" id="result-icon">
+                                <i class="fas fa-award"></i>
+                            </div>
+                            <h3 class="fw-bold gradient-text">Hasil Analisis Minat</h3>
+                            <h2 id="res-type" class="fw-bold text-primary mb-3 display-5"></h2>
+                            <p class="text-muted fs-5 mb-4">Rekomendasi Eskul Terbaik untukmu:</p>
+                            <div id="res-icon" class="icon-box my-4 mx-auto" style="width: 100px; height: 100px;"></div>
+                            <h2 id="res-name" class="fw-bold gradient-text mb-3 display-6"></h2>
+                            <p id="res-desc" class="text-muted mb-4"></p>
+                            <button class="btn btn-custom px-5 py-3 fw-bold shadow me-3" onclick="goToDaftarResult()" style="background: linear-gradient(135deg, var(--accent), #FF5722); color: white;">
+                                Daftar Sekarang <i class="fas fa-user-plus ms-2"></i>
+                            </button>
+                            <button class="btn btn-outline-primary px-5 py-3 fw-bold" onclick="restartQuiz()">
+                                Ulangi Tes <i class="fas fa-redo ms-2"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Registration Tab -->
+    <div id="tab-daftar" class="tab-content py-5 hidden">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-8">
+                    <div class="card border-0 shadow-lg p-5 rounded-5" style="background: linear-gradient(145deg, #ffffff, #e3f2fd);">
+                        <h2 class="fw-bold text-center mb-4 gradient-text display-5">Formulir Pendaftaran</h2>
+                        <p class="text-center text-muted mb-5">Pilih maksimal 3 ekstrakurikuler sesuai minat dan bakatmu</p>
+                        
+                        <div class="alert alert-info mb-4">
+                            <i class="fas fa-info-circle me-2"></i> Anda dapat memilih <strong>maksimal 3 eskul</strong>. Pilihan akan tersimpan untuk pengingat jadwal.
+                        </div>
+                        
+                        <form id="regForm">
+                            <div class="row">
+                                <div class="col-md-6 mb-4">
+                                    <label class="fw-bold mb-2">Nama Lengkap</label>
+                                    <input type="text" class="form-control form-control-lg" id="regNama" placeholder="Masukkan nama sesuai raport" required>
+                                    <div class="form-text">Nama akan dicetak di sertifikat</div>
+                                </div>
+                                <div class="col-md-6 mb-4">
+                                    <label class="fw-bold mb-2">Kelas</label>
+                                    <select class="form-select form-select-lg" id="regKelas" required>
+                                        <option value="">Pilih Kelas...</option>
+                                    </select>
+                                </div>
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-6 mb-4">
+                                    <label class="fw-bold mb-2">Nomor WhatsApp</label>
+                                    <input type="tel" class="form-control form-control-lg" id="regWhatsApp" placeholder="628123456789" required>
+                                    <div class="form-text">Nomor aktif untuk konfirmasi pendaftaran</div>
+                                </div>
+                                <div class="col-md-6 mb-4">
+                                    <label class="fw-bold mb-2">Email</label>
+                                    <input type="email" class="form-control form-control-lg" id="regEmail" placeholder="nama@email.com">
+                                    <div class="form-text">Opsional untuk notifikasi</div>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-4">
+                                <label class="fw-bold mb-2">Pilihan Eskul (Maksimal 3)</label>
+                                <div id="eskulSelection" class="mb-3">
+                                    <!-- Eskul selection boxes will be generated here -->
+                                </div>
+                                <div class="form-text">Klik pada kotak eskul untuk memilih/membatalkan pilihan</div>
+                                <input type="hidden" id="selectedEskulIds" name="selectedEskulIds">
+                            </div>
+                            
+                            <div class="mb-4">
+                                <label class="fw-bold mb-2">Alasan Bergabung</label>
+                                <textarea class="form-control" id="regAlasan" rows="3" placeholder="Ceritakan mengapa kamu ingin bergabung dengan eskul yang dipilih..."></textarea>
+                            </div>
+                            
+                            <div class="form-check mb-4">
+                                <input class="form-check-input" type="checkbox" id="regAgree" required>
+                                <label class="form-check-label" for="regAgree">
+                                    Saya menyetujui untuk mengikuti semua aturan dan jadwal eskul yang dipilih
+                                </label>
+                            </div>
+                            
+                            <div class="d-grid gap-3">
+                                <button type="submit" class="btn btn-custom btn-lg py-3 fw-bold shadow-lg">
+                                    <i class="fas fa-paper-plane me-2"></i>Kirim Pendaftaran
+                                </button>
+                                <button type="button" class="btn whatsapp-btn btn-lg py-3" onclick="sendToWhatsApp()">
+                                    <i class="fab fa-whatsapp me-2"></i>Kirim via WhatsApp
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                
+                <div class="col-md-4">
+                    <div class="card border-0 shadow-lg p-4 mb-4" style="background: linear-gradient(145deg, #ffffff, #e3f2fd);">
+                        <h5 class="fw-bold mb-3">Eskul Terpilih</h5>
+                        <div id="selectedEskulList" class="mb-3">
+                            <p class="text-muted">Belum ada eskul terpilih</p>
+                        </div>
+                        <div class="alert alert-warning">
+                            <i class="fas fa-exclamation-triangle me-2"></i> Pastikan jadwal tidak bentrok!
+                        </div>
+                    </div>
+                    
+                    <div class="card border-0 shadow-lg p-4" style="background: linear-gradient(145deg, #ffffff, #e3f2fd);">
+                        <h5 class="fw-bold mb-3">Rekomendasi untuk Anda</h5>
+                        <div id="recommendationBox">
+                            <p class="text-muted">Lakukan tes minat untuk mendapatkan rekomendasi</p>
+                        </div>
+                    </div>
+                    
+                    <div class="card border-0 shadow-lg p-4 mt-4" style="background: linear-gradient(145deg, #ffffff, #e3f2fd);">
+                        <h5 class="fw-bold mb-3">Pendaftaran Berhasil</h5>
+                        <div id="registrationSuccess" class="hidden">
+                            <div class="alert alert-success">
+                                <i class="fas fa-check-circle me-2"></i>
+                                <span id="successMessage">Pendaftaran berhasil!</span>
+                            </div>
+                            <button class="btn btn-sm btn-outline-primary w-100" onclick="showAllRegistrations()">
+                                Lihat Semua Pendaftaran
+                            </button>
+                        </div>
+                        <div id="registrationEmpty">
+                            <p class="text-muted">Belum ada pendaftaran</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Reminder Tab -->
+    <div id="tab-reminder" class="tab-content py-5 hidden">
+        <div class="container">
+            <div class="text-center mb-5">
+                <h2 class="fw-bold gradient-text display-6 mb-3">Pengingat Jadwal Eskul</h2>
+                <p class="text-muted fs-5">Jadwal eskul yang telah kamu daftar akan muncul di sini</p>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-8">
+                    <div id="reminderList" class="mb-5">
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle me-2"></i> Anda belum mendaftar eskul. Daftar terlebih dahulu untuk melihat pengingat jadwal.
+                        </div>
+                    </div>
+                    
+                    <div class="chart-container">
+                        <h4 class="fw-bold mb-4">Jadwal Mingguan Eskul Terpilih</h4>
+                        <canvas id="scheduleChart"></canvas>
+                    </div>
+                </div>
+                
+                <div class="col-md-4">
+                    <div class="card border-0 shadow-lg p-4 mb-4">
+                        <h5 class="fw-bold mb-3">Atur Pengingat</h5>
+                        <div class="mb-3">
+                            <label class="form-label">Notifikasi sebelum jadwal:</label>
+                            <select class="form-select" id="reminderTime">
+                                <option value="15">15 menit</option>
+                                <option value="30" selected>30 menit</option>
+                                <option value="60">1 jam</option>
+                                <option value="1440">1 hari</option>
+                            </select>
+                        </div>
+                        <button class="btn btn-custom w-100" onclick="saveReminderSettings()">
+                            <i class="fas fa-save me-2"></i>Simpan Pengaturan
+                        </button>
+                    </div>
+                    
+                    <div class="card border-0 shadow-lg p-4">
+                        <h5 class="fw-bold mb-3">Eskul Mendatang</h5>
+                        <div id="upcomingEskul">
+                            <p class="text-muted">Tidak ada jadwal eskul mendatang</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal -->
+    <div class="modal fade" id="detailModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content">
+                <div class="modal-body p-4">
+                    <div class="row">
+                        <div class="col-md-4 text-center">
+                            <div id="m-icon" class="icon-box shadow-lg mb-4" style="width: 100px; height: 100px; line-height: 100px; font-size: 2.5rem;"></div>
+                            <h3 id="m-nama" class="fw-bold gradient-text mb-3"></h3>
+                            <div class="category-badge static-badge mb-3" id="m-category"></div>
+                            <div class="mt-3">
+                                <div id="m-votes" class="text-muted mb-2"></div>
+                                <button class="btn btn-sm btn-outline-primary mt-2" onclick="voteForEskul()">
+                                    <i class="fas fa-thumbs-up me-1"></i> Vote
+                                </button>
+                            </div>
+                        </div>
+                        <div class="col-md-8">
+                            <div class="text-start">
+                                <h4 class="fw-bold mb-4">Detail Ekstrakurikuler</h4>
+                                <div class="row mb-4">
+                                    <div class="col-6">
+                                        <p class="mb-3"><strong><i class="fa-solid fa-calendar-check me-2 text-primary"></i>Jadwal:</strong><br>
+                                        <span id="m-jadwal" class="text-muted"></span></p>
+                                    </div>
+                                    <div class="col-6">
+                                        <p class="mb-3"><strong><i class="fa-solid fa-user-tie me-2 text-primary"></i>Pembimbing:</strong><br>
+                                        <span id="m-guru" class="text-muted"></span></p>
+                                    </div>
+                                </div>
+                                <p class="mb-4"><strong><i class="fa-brands fa-instagram me-2 text-danger"></i>Instagram:</strong><br>
+                                <a id="m-ig" target="_blank" class="text-decoration-none">
+                                    <span class="text-primary fw-bold" id="m-ig-text"></span>
+                                </a></p>
+                                
+                                <div class="mt-4">
+                                    <h5><i class="fa-solid fa-trophy me-2" style="color: var(--accent);"></i>Prestasi Terakhir</h5>
+                                    <div id="m-prestasi" class="achievement-badge mt-2 text-truncate-3"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="text-center mt-4">
+                        <button class="btn btn-custom btn-lg w-100 py-3 fw-bold shadow" onclick="addToSelectionFromModal()">
+                            <i class="fas fa-plus me-2"></i>Tambah ke Pilihan
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal for All Registrations -->
+    <div class="modal fade" id="registrationsModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered modal-xl">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold">Semua Pendaftaran</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="table-responsive">
+                        <table class="table table-striped table-hover">
+                            <thead>
+                                <tr>
+                                    <th>No</th>
+                                    <th>Nama</th>
+                                    <th>Kelas</th>
+                                    <th>Eskul</th>
+                                    <th>Tanggal</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="allRegistrationsTable">
+                                <!-- Data will be populated here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Tutup</button>
+                    <button type="button" class="btn btn-primary" onclick="exportRegistrationsToExcel()">Export ke Excel</button>
+                </div>
+            </div>
+        </div>
+    </modal>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-4">
+                    <h4 class="fw-bold mb-3 d-flex align-items-center">
+                        <img src="SMA.png" alt="SMAN 1 Tarakan Logo" class="school-logo" style="height: 40px;">
+                        PORTAL ESKUL SMANSA
+                    </h4>
+                    <p>Portal Ekstrakurikuler Digital SMAN 1 Tarakan</p>
+                    <p>Membangun generasi berprestasi melalui kegiatan non-akademik</p>
+                </div>
+                <div class="col-md-4">
+                    <h5 class="fw-bold mb-3">Kontak</h5>
+                    <p><i class="fas fa-map-marker-alt me-2"></i> Jl. Ki Hajar Dewantara, Tarakan</p>
+                    <p><i class="fas fa-phone me-2"></i> (0551) 21217</p>
+                    <p><i class="fas fa-envelope me-2"></i> https://sman1tarakan.sch.id</p>
+                </div>
+                <div class="col-md-4">
+                    <h5 class="fw-bold mb-3">Statistik Live</h5>
+                    <div class="row">
+                        <div class="col-6">
+                            <div class="display-6 fw-bold" style="color: white;" id="totalRegistrants">0</div>
+                            <p class="small">Total Pendaftar</p>
+                        </div>
+                        <div class="col-6">
+                            <div class="display-6 fw-bold" style="color: white;" id="totalVotes">0</div>
+                            <p class="small">Total Vote</p>
+                        </div>
+                    </div>
+                    <div class="row mt-3">
+                        <div class="col-12">
+                            <button class="btn btn-sm btn-outline-light w-100" onclick="showAllRegistrations()">
+                                <i class="fas fa-list me-1"></i> Lihat Semua Pendaftaran
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <hr class="my-4" style="border-color: rgba(255,255,255,0.2);">
+            <div class="text-center">
+                <p class="mb-0">© 2026 SMAN 1 Tarakan. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Selected Eskul Counter -->
+    <div class="selected-counter hidden" id="selectedCounter" onclick="showTab('daftar')">
+        <span id="counterNumber">0</span>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+    
+    <script>
+        // Enhanced Data with votes and registration count
+        let eskulData = [
+            {id: 0, n: 'PMR', i: 'fa-hand-holding-medical', col: '#d32f2f', g: 'Ibu Arum', j: 'Rabu, 15.30', ig: 'pmr.smansata', cat: 'sosial', p: 'Juara 1 Pertolongan Pertama Kota', wa: '6282339334820', desc: 'Palang Merah Remaja - Pelayanan kesehatan dan kemanusiaan', votes: 45, registrants: 32, trend: [25, 28, 30, 32]},
+            {id: 1, n: 'Paskibra', i: 'fa-person-military-pointing', col: '#c62828', g: 'Pak Hery', j: 'Sabtu, 15.30', ig: 'paskibrasmansata', cat: 'wawasan', p: 'Juara Umum LKBB Provinsi', wa: '6282339334820', desc: 'Pasukan Pengibar Bendera - Disiplin dan nasionalisme', votes: 38, registrants: 28, trend: [20, 24, 26, 28]},
+            {id: 2, n: 'Pramuka', i: 'fa-campground', col: '#795548', g: 'Pak Hery', j: 'Jumat, 14.30', ig: 'pasgat_smansata', cat: 'sosial', p: 'Juara 1 Lomba Giat Galang', wa: '628123456789', desc: 'Kepramukaan - Kemandirian dan kecintaan alam', votes: 42, registrants: 35, trend: [30, 32, 34, 35]},
+            {id: 3, n: '4 Pilar Kebangsaan', i: 'fa-landmark', col: '#c62828', g: 'Ibu Ridna', j: 'Senin, 15.00', ig: 'generasi4pilar.smansata', cat: 'wawasan', p: 'Juara 2 LCC Provinsi', wa: '6282339334820', desc: 'Pemahaman nilai-nilai kebangsaan dan konstitusi', votes: 28, registrants: 22, trend: [15, 18, 20, 22]},
+            {id: 4, n: 'Debat', i: 'fa-scale-balanced', col: '#1565c0', g: 'Ibu Marhamah', j: 'Rabu, 15.30', ig: 'debaters.smansata', cat: 'akademik', p: 'Juara 2 lomba debat UBT', wa: '6282339334820', desc: 'Pengembangan kemampuan berargumentasi dan public speaking', votes: 51, registrants: 40, trend: [35, 37, 39, 40]},
+            {id: 5, n: 'Volly', i: 'fa-volleyball', col: '#ff9800', g: 'Pak Jhon', j: 'Selasa, 16.00', ig: 'vollysmansa', cat: 'olahraga', p: 'Juara 2 O2SN Kaltara', wa: '6282339334820', desc: 'Bola Voli - Kerjasama tim dan kesehatan fisik', votes: 67, registrants: 45, trend: [40, 42, 44, 45]},
+            {id: 6, n: 'Basket', i: 'fa-basketball', col: '#e65100', g: 'Pak Agus', j: 'Senin & Kamis, 16.00', ig: 'basketball_smansata', cat: 'olahraga', p: 'Juara 1 DBL Kaltara', wa: '6282339334820', desc: 'Bola Basket - Strategi dan koordinasi tim', votes: 72, registrants: 50, trend: [45, 47, 49, 50]},
+            {id: 7, n: 'Futsal', i: 'fa-futbol', col: '#2e7d32', g: 'Pak Adi', j: 'Kamis, 16.00', ig: 'smansata_raesport', cat: 'olahraga', p: 'Juara 1 Smada Cup', wa: '6282339334820', desc: 'Futsal - Kecepatan dan teknik permainan', votes: 85, registrants: 60, trend: [55, 57, 59, 60]},
+            {id: 8, n: 'PIK-R', i: 'fa-hand-holding-heart', col: '#ad1457', g: 'Ibu Arum', j: 'Rabu, 15.00', ig: 'pikosta_', cat: 'sosial', p: 'Juara 1 duta genre provinsi', wa: '6282339334820', desc: 'Pusat Informasi Konseling Remaja - Kesehatan reproduksi', votes: 31, registrants: 25, trend: [20, 22, 24, 25]},
+            {id: 9, n: 'Robotika', i: 'fa-robot', col: '#37474f', g: 'Pak Chai', j: 'Sabtu, 14.00', ig: 'roboticsmansa', cat: 'akademik', p: 'Juara Robotik Nasional', wa: '6282339334820', desc: 'Robotika dan teknologi - Inovasi dan pemrograman', votes: 48, registrants: 38, trend: [30, 33, 36, 38]},
+            {id: 10, n: 'Titik Fokus', i: 'fa-camera-retro', col: '#6a1b9a', g: 'Ibu Mardini', j: 'Jumat, 15.30', ig: 'titik_fokusssmansata', cat: 'wawasan', p: 'Juara 1 FLS2N Provinsi', wa: '6282339334820', desc: 'Fotografi dan videografi - Kreativitas visual', votes: 55, registrants: 42, trend: [35, 38, 40, 42]},
+            {id: 11, n: 'Teater', i: 'fa-masks-theater', col: '#b71c1c', g: 'Ibu Putri Ade Nanda', j: 'Sabtu, 15.00', ig: 'karang.theater', cat: 'wawasan', p: 'Penyaji Terbaik FLS2N', wa: '6282339334820', desc: 'Seni peran dan pertunjukan - Ekspresi diri', votes: 40, registrants: 30, trend: [25, 27, 29, 30]},
+            {id: 12, n: 'Green Team', i: 'fa-leaf', col: '#1b5e20', g: 'Pak Sugeng', j: 'Selasa, 15.00', ig: 'greenteamofsmansa', cat: 'sosial', p: 'Penghargaan Adiwiyata Mandiri', wa: '6282339334820', desc: 'Lingkungan hidup - Konservasi dan keberlanjutan', votes: 36, registrants: 28, trend: [22, 24, 26, 28]},
+            {id: 13, n: 'Tahfidz', i: 'fa-book-quran', col: '#00695c', g: 'Pak Rizal', j: 'Rabu & Jumat, 15.30', ig: 'tahfidz.smansata_', cat: 'sosial', p: 'Juara Tahfidz Quran', wa: '6282339334820', desc: 'Hafalan Al-Quran - Spiritualitas dan pengembangan diri', votes: 60, registrants: 45, trend: [40, 42, 44, 45]},
+            {id: 14, n: 'Matematika', i: 'fa-square-root-variable', col: '#00838f', g: 'Ibu Karina', j: 'Senin, 14.30', ig: 'mathclub_smansata', cat: 'akademik', p: 'Juara 1 GDM', wa: '6282339334820', desc: 'Matematika - Logika dan pemecahan masalah', votes: 44, registrants: 36, trend: [30, 32, 34, 36]},
+            {id: 15, n: 'Kimia', i: 'fa-flask-vial', col: '#283593', g: 'Ibu Hainun', j: 'Rabu, 15.00', ig: 'kimiasmansa', cat: 'akademik', p: 'Juara 1 KTI', wa: '6282339334820', desc: 'Kimia - Eksperimen dan penelitian ilmiah', votes: 39, registrants: 32, trend: [25, 28, 30, 32]},
+            {id: 16, n: 'Fisika', i: 'fa-atom', col: '#4527a0', g: 'Pak Darjo', j: 'Kamis, 15.30', ig: 'fisikasmansa', cat: 'akademik', p: 'Juara 2 Olimpiade Fisika', wa: '6282339334820', desc: 'Fisika - Pemahaman alam semesta dan teknologi', votes: 37, registrants: 30, trend: [24, 26, 28, 30]},
+            {id: 17, n: 'Biologi', i: 'fa-dna', col: '#558b2f', g: 'Ibu Winny', j: 'Jumat, 15.00', ig: 'biologysmansata', cat: 'akademik', p: 'Finalis Olimpiade Biologi Indonesia', wa: '6282339334820', desc: 'Biologi - Kehidupan dan lingkungan', votes: 41, registrants: 33, trend: [27, 29, 31, 33]}
+        ];
+
+        const quizQuestions = [
+            { q: "Apa cara terbaik bagimu untuk menghabiskan waktu luang?", o: [
+                {t: "🏃‍♂️ Beraktivitas fisik & olahraga", c: "olahraga"}, 
+                {t: "🔬 Menganalisis data & memecahkan teka-teki", c: "akademik"}, 
+                {t: "🗣️ Berdiskusi tentang isu sosial/politik", c: "wawasan"},
+                {t: "🤝 Membantu orang lain & bersosialisasi", c: "sosial"}
+            ]},
+            { q: "Dalam sebuah tim proyek, peran apa yang paling cocok untukmu?", o: [
+                {t: "💪 Eksekutor lapangan yang tangguh", c: "olahraga"}, 
+                {t: "🧠 Perancang strategi berbasis data", c: "akademik"}, 
+                {t: "🎤 Juru bicara atau Diplomat", c: "wawasan"},
+                {t: "❤️ Pendamping yang suportif", c: "sosial"}
+            ]},
+            { q: "Situasi mana yang paling membuatmu merasa bangga?", o: [
+                {t: "🥇 Memenangkan pertandingan sengit", c: "olahraga"}, 
+                {t: "✅ Berhasil memecahkan masalah kompleks", c: "akademik"}, 
+                {t: "👏 Argumen saya diterima banyak orang", c: "wawasan"},
+                {t: "😊 Bisa memberikan manfaat bagi orang lain", c: "sosial"}
+            ]}
+        ];
+
+        const categoryNames = {
+            'olahraga': 'Atlet & Aktivis Fisik',
+            'akademik': 'Pemikir & Ilmuwan',
+            'wawasan': 'Pemimpin & Kreatif',
+            'sosial': 'Penyayang & Relawan'
+        };
+
+        const categoryColors = {
+            'olahraga': '#ff9800',
+            'akademik': '#1565c0',
+            'wawasan': '#c62828',
+            'sosial': '#2e7d32'
+        };
+
+        // Variables
+        let currentQ = 0;
+        let score = {};
+        let selectedOption = null;
+        let totalRegistrants = 0;
+        let totalVotes = 0;
+        let selectedEskul = new Set();
+        let currentEskulDetailId = null;
+        let reminderTime = 30; // minutes
+        let registeredData = [];
+        let currentChartType = 'bar';
+        let popularityChart, categoryChart, registrationChart, monthlyTrendChart, scheduleChart;
+
+        // Custom Cursor
+        const cursorDot = document.querySelector('.cursor-dot');
+        const cursorOutline = document.querySelector('.cursor-outline');
+
+        document.addEventListener('mousemove', (e) => {
+            cursorDot.style.left = e.clientX + 'px';
+            cursorDot.style.top = e.clientY + 'px';
+            
+            cursorOutline.style.left = e.clientX + 'px';
+            cursorOutline.style.top = e.clientY + 'px';
+        });
+
+        document.addEventListener('mousedown', (e) => {
+            cursorDot.style.transform = 'translate(-50%, -50%) scale(0.8)';
+            cursorOutline.style.transform = 'translate(-50%, -50%) scale(1.2)';
+            
+            // Create ripple effect
+            const ripple = document.createElement('div');
+            ripple.className = 'click-effect';
+            ripple.style.left = e.clientX + 'px';
+            ripple.style.top = e.clientY + 'px';
+            document.body.appendChild(ripple);
+            
+            setTimeout(() => ripple.remove(), 600);
+        });
+
+        document.addEventListener('mouseup', () => {
+            cursorDot.style.transform = 'translate(-50%, -50%) scale(1)';
+            cursorOutline.style.transform = 'translate(-50%, -50%) scale(1)';
+        });
+
+        // Hover effect for interactive elements
+        const hoverElements = document.querySelectorAll('button, .eskul-card, .quiz-option, .nav-link, select, input, .vote-btn');
+        hoverElements.forEach(el => {
+            el.addEventListener('mouseenter', () => {
+                cursorOutline.style.transform = 'translate(-50%, -50%) scale(1.5)';
+                cursorOutline.style.borderColor = 'var(--accent)';
+            });
+            
+            el.addEventListener('mouseleave', () => {
+                cursorOutline.style.transform = 'translate(-50%, -50%) scale(1)';
+                cursorOutline.style.borderColor = 'var(--primary)';
+            });
+        });
+
+        // Particles.js Background with blue theme
+        document.addEventListener('DOMContentLoaded', function() {
+            particlesJS('particles-js', {
+                particles: {
+                    number: { value: 80, density: { enable: true, value_area: 800 } },
+                    color: { value: "#1e88e5" },
+                    shape: { type: "circle" },
+                    opacity: { value: 0.3, random: true },
+                    size: { value: 3, random: true },
+                    line_linked: {
+                        enable: true,
+                        distance: 150,
+                        color: "#64b5f6",
+                        opacity: 0.2,
+                        width: 1
+                    },
+                    move: {
+                        enable: true,
+                        speed: 2,
+                        direction: "none",
+                        random: true,
+                        straight: false,
+                        out_mode: "out",
+                        bounce: false
+                    }
+                },
+                interactivity: {
+                    detect_on: "canvas",
+                    events: {
+                        onhover: { enable: true, mode: "repulse" },
+                        onclick: { enable: true, mode: "push" }
+                    }
+                }
+            });
+        });
+
+        // Initialize
+        function initStats() {
+            totalRegistrants = eskulData.reduce((sum, e) => sum + e.registrants, 0);
+            totalVotes = eskulData.reduce((sum, e) => sum + e.votes, 0);
+            
+            // Update all stat elements
+            document.getElementById('totalRegistrants').innerText = totalRegistrants;
+            document.getElementById('totalVotes').innerText = totalVotes;
+            document.getElementById('totalRegistrantsStat').innerText = totalRegistrants;
+            document.getElementById('totalVotesStat').innerText = totalVotes;
+            document.getElementById('totalEskulStat').innerText = eskulData.length;
+            document.getElementById('avgRegistrantsStat').innerText = Math.round(totalRegistrants / eskulData.length);
+            
+            // Update registration success display
+            updateRegistrationSuccessDisplay();
+        }
+
+        function renderHome() {
+            const grid = document.getElementById('eskulGrid');
+            grid.innerHTML = ''; 
+            
+            eskulData.forEach((e, idx) => {
+                const delay = idx * 0.05;
+                grid.innerHTML += `
+                    <div class="col-md-4 col-sm-6 col-lg-3">
+                        <div class="eskul-card animate__animated animate__zoomIn" 
+                             style="animation-delay: ${delay}s"
+                             onclick="openDetail(${e.id})">
+                            <span class="category-badge" style="background: ${categoryColors[e.cat]}20; color: ${categoryColors[e.cat]}; border: 1px solid ${categoryColors[e.cat]}30;">
+                                ${e.cat}
+                            </span>
+                            <div class="icon-box" style="color:${e.col}">
+                                <i class="fa-solid ${e.i}"></i>
+                            </div>
+                            <h5 class="fw-bold mb-2 text-truncate-2">${e.n}</h5>
+                            <p class="text-muted small mb-0 text-truncate">${e.g}</p>
+                            <div class="mt-3 d-flex justify-content-between">
+                                <span class="badge bg-light text-dark border" style="font-size: 0.75rem;">
+                                    <i class="far fa-calendar me-1"></i> ${e.j.split(',')[0]}
+                                </span>
+                                <span class="badge" style="background: ${categoryColors[e.cat]}; font-size: 0.75rem;">
+                                    ${e.votes} vote
+                                </span>
+                            </div>
+                            <div class="vote-btn" onclick="event.stopPropagation(); voteForEskulId(${e.id})" id="vote-btn-${e.id}">
+                                <i class="fas fa-thumbs-up"></i>
+                            </div>
+                            <div class="vote-count">
+                                <i class="fas fa-users me-1"></i> ${e.registrants}
+                            </div>
+                        </div>
+                    </div>`;
+            });
+
+            const selectKelas = document.getElementById('regKelas');
+            selectKelas.innerHTML = '<option value="">Pilih Kelas...</option>';
+            const alfabet = "ABCDEFGHIJKL".split("");
+            alfabet.forEach(huruf => { 
+                selectKelas.innerHTML += `<option value="X ${huruf}">Kelas 10 ${huruf}</option>`;
+            });
+            alfabet.forEach(huruf => { 
+                selectKelas.innerHTML += `<option value="XI ${huruf}">Kelas 11 ${huruf}</option>`;
+            });
+            alfabet.slice(0, 11).forEach(huruf => { 
+                selectKelas.innerHTML += `<option value="XII ${huruf}">Kelas 12 ${huruf}</option>`;
+            });
+
+            initStats();
+            renderEskulSelection();
+            updateSelectedCounter();
+        }
+
+        function renderEskulSelection() {
+            const container = document.getElementById('eskulSelection');
+            container.innerHTML = '';
+            
+            eskulData.forEach(e => {
+                const isSelected = selectedEskul.has(e.id);
+                container.innerHTML += `
+                    <div class="form-check form-check-inline mb-2">
+                        <input class="form-check-input" type="checkbox" id="eskul-${e.id}" 
+                               value="${e.id}" ${isSelected ? 'checked' : ''} 
+                               onchange="toggleEskulSelection(${e.id})" 
+                               ${selectedEskul.size >= 3 && !isSelected ? 'disabled' : ''}>
+                        <label class="form-check-label" for="eskul-${e.id}">
+                            <span class="badge" style="background: ${e.col}; padding: 8px 15px; border-radius: 20px; color: white; border: 2px solid ${e.col}80;">
+                                <i class="fas ${e.i} me-2"></i>${e.n}
+                            </span>
+                        </label>
+                    </div>`;
+            });
+            
+            updateSelectedList();
+        }
+
+        function toggleEskulSelection(id) {
+            if (selectedEskul.has(id)) {
+                selectedEskul.delete(id);
+            } else {
+                if (selectedEskul.size < 3) {
+                    selectedEskul.add(id);
+                } else {
+                    Swal.fire({
+                        icon: 'warning',
+                        title: 'Maksimal 3 Eskul',
+                        text: 'Anda hanya dapat memilih maksimal 3 ekstrakurikuler',
+                        confirmButtonColor: 'var(--primary)'
+                    });
+                    document.getElementById(`eskul-${id}`).checked = false;
+                    return;
+                }
+            }
+            
+            document.getElementById('selectedEskulIds').value = Array.from(selectedEskul).join(',');
+            updateSelectedCounter();
+            updateSelectedList();
+            renderEskulSelection();
+        }
+
+        function updateSelectedCounter() {
+            const counter = document.getElementById('selectedCounter');
+            const number = document.getElementById('counterNumber');
+            
+            number.innerText = selectedEskul.size;
+            
+            if (selectedEskul.size > 0) {
+                counter.classList.remove('hidden');
+            } else {
+                counter.classList.add('hidden');
+            }
+        }
+
+        function updateSelectedList() {
+            const container = document.getElementById('selectedEskulList');
+            
+            if (selectedEskul.size === 0) {
+                container.innerHTML = '<p class="text-muted">Belum ada eskul terpilih</p>';
+                return;
+            }
+            
+            let html = '';
+            Array.from(selectedEskul).forEach(id => {
+                const e = eskulData.find(item => item.id === id);
+                if (e) {
+                    html += `
+                        <div class="alert alert-primary d-flex justify-content-between align-items-center mb-2">
+                            <div>
+                                <i class="fas ${e.i} me-2" style="color: ${e.col};"></i>
+                                <strong>${e.n}</strong><br>
+                                <small class="text-muted">${e.j}</small>
+                            </div>
+                            <button class="btn btn-sm btn-outline-danger" onclick="removeEskulSelection(${e.id})">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>`;
+                }
+            });
+            
+            container.innerHTML = html;
+        }
+
+        const modal = new bootstrap.Modal(document.getElementById('detailModal'));
+
+        function openDetail(id) {
+            const e = eskulData.find(item => item.id === id);
+            if (!e) return;
+            
+            currentEskulDetailId = id;
+            
+            document.getElementById('m-icon').innerHTML = `<i class="fa-solid ${e.i}"></i>`;
+            document.getElementById('m-icon').style.color = e.col;
+            document.getElementById('m-icon').style.background = `${e.col}20`;
+            document.getElementById('m-nama').innerText = e.n;
+            document.getElementById('m-jadwal').innerText = e.j;
+            document.getElementById('m-guru').innerText = e.g;
+            document.getElementById('m-ig-text').innerText = '@'+e.ig;
+            document.getElementById('m-ig').href = 'https://instagram.com/'+e.ig;
+            document.getElementById('m-votes').innerHTML = `<i class="fas fa-thumbs-up me-1"></i> ${e.votes} votes | <i class="fas fa-users me-1"></i> ${e.registrants} pendaftar`;
+            document.getElementById('m-category').innerHTML = `
+                <span class="static-badge" style="background: ${categoryColors[e.cat]}; color: white; padding: 5px 12px; border-radius: 20px; border: 2px solid ${categoryColors[e.cat]}80;">
+                    ${categoryNames[e.cat]}
+                </span>`;
+            document.getElementById('m-prestasi').innerHTML = `
+                <div class="achievement-badge">
+                    <i class="fa-solid fa-award me-2"></i> ${e.p}
+                </div>`;
+            modal.show();
+        }
+
+        function voteForEskul() {
+            if (currentEskulDetailId === null) return;
+            
+            const e = eskulData.find(item => item.id === currentEskulDetailId);
+            e.votes += 1;
+            totalVotes += 1;
+            
+            document.getElementById('m-votes').innerHTML = `<i class="fas fa-thumbs-up me-1"></i> ${e.votes} votes | <i class="fas fa-users me-1"></i> ${e.registrants} pendaftar`;
+            document.getElementById('totalVotes').innerText = totalVotes;
+            document.getElementById('totalVotesStat').innerText = totalVotes;
+            
+            // Update vote button on home page
+            const voteBtn = document.getElementById(`vote-btn-${currentEskulDetailId}`);
+            if (voteBtn) {
+                voteBtn.classList.add('active');
+                setTimeout(() => voteBtn.classList.remove('active'), 1000);
+            }
+            
+            // Show success message
+            Swal.fire({
+                icon: 'success',
+                title: 'Vote Terkirim!',
+                text: `Terima kasih telah memberi vote untuk ${e.n}`,
+                confirmButtonColor: 'var(--primary)',
+                timer: 2000
+            });
+            
+            // Refresh popular tab if visible
+            if (document.getElementById('tab-popular').classList.contains('hidden') === false) {
+                renderPopularTab();
+            }
+        }
+
+        function voteForEskulId(id) {
+            currentEskulDetailId = id;
+            voteForEskul();
+        }
+
+        function addToSelectionFromModal() {
+            if (currentEskulDetailId === null) return;
+            
+            toggleEskulSelection(currentEskulDetailId);
+            modal.hide();
+        }
+
+        function renderPopularTab() {
+            // Sort by votes by default
+            let sortedEskul = [...eskulData].sort((a, b) => b.votes - a.votes);
+            
+            // Update popular list
+            const container = document.getElementById('popularList');
+            container.innerHTML = '';
+            
+            sortedEskul.slice(0, 10).forEach((e, index) => {
+                const rankClass = index < 3 ? `rank-${index + 1}` : 'rank-other';
+                const maxVotes = Math.max(...sortedEskul.slice(0, 10).map(e => e.votes));
+                const votePercentage = (e.votes / maxVotes) * 100;
+                
+                container.innerHTML += `
+                    <div class="popular-card">
+                        <div class="d-flex align-items-center">
+                            <div class="rank-badge ${rankClass}">${index + 1}</div>
+                            <div class="flex-grow-1">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <h5 class="fw-bold mb-1">${e.n}</h5>
+                                    <div class="text-end">
+                                        <div class="fw-bold text-primary">${e.votes} votes</div>
+                                        <small class="text-muted">${e.registrants} pendaftar</small>
+                                    </div>
+                                </div>
+                                <p class="text-muted small mb-2">${e.g} | ${e.j}</p>
+                                <div class="popularity-bar">
+                                    <div class="popularity-fill" style="width: ${votePercentage}%"></div>
+                                </div>
+                                <div class="d-flex justify-content-between mt-2">
+                                    <span class="badge" style="background: ${categoryColors[e.cat]}">${e.cat}</span>
+                                    <small class="text-muted">${votePercentage.toFixed(0)}% popularitas</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>`;
+            });
+            
+            // Update charts
+            renderPopularityChart(sortedEskul.slice(0, 8));
+            renderCategoryChart();
+            renderRegistrationChart();
+            renderMonthlyTrendChart();
+            
+            // Update stats
+            initStats();
+        }
+
+        function renderPopularityChart(topEskul) {
+            const ctx = document.getElementById('popularityChart').getContext('2d');
+            
+            // Destroy existing chart if exists
+            if (popularityChart) {
+                popularityChart.destroy();
+            }
+            
+            const labels = topEskul.map(e => e.n);
+            const votes = topEskul.map(e => e.votes);
+            const registrants = topEskul.map(e => e.registrants);
+            const colors = topEskul.map(e => e.col);
+            
+            popularityChart = new Chart(ctx, {
+                type: currentChartType,
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Votes',
+                        data: votes,
+                        backgroundColor: colors,
+                        borderColor: colors.map(c => c),
+                        borderWidth: 2,
+                        borderRadius: 10,
+                        barPercentage: 0.6
+                    }, {
+                        label: 'Pendaftar',
+                        data: registrants,
+                        backgroundColor: colors.map(c => c + '80'),
+                        borderColor: colors,
+                        borderWidth: 2,
+                        borderRadius: 10,
+                        barPercentage: 0.6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                            labels: {
+                                font: {
+                                    family: "'Merriweather', serif",
+                                    size: 12
+                                }
+                            }
+                        },
+                        title: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: {
+                                color: 'rgba(0,0,0,0.05)'
+                            },
+                            ticks: {
+                                font: {
+                                    family: "'Merriweather', serif"
+                                }
+                            }
+                        },
+                        x: {
+                            grid: {
+                                color: 'rgba(0,0,0,0.05)'
+                            },
+                            ticks: {
+                                font: {
+                                    family: "'Merriweather', serif",
+                                    size: 11
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function updateChartType(type) {
+            currentChartType = type;
+            const buttons = document.querySelectorAll('#popularityChart + .btn-group .btn');
+            buttons.forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            // Re-render chart with new type
+            const sortedEskul = [...eskulData].sort((a, b) => b.votes - a.votes).slice(0, 8);
+            renderPopularityChart(sortedEskul);
+        }
+
+        function renderCategoryChart() {
+            const ctx = document.getElementById('categoryChart').getContext('2d');
+            
+            // Calculate totals per category
+            const categories = ['olahraga', 'akademik', 'wawasan', 'sosial'];
+            const votesByCategory = categories.map(cat => 
+                eskulData.filter(e => e.cat === cat).reduce((sum, e) => sum + e.votes, 0)
+            );
+            const regByCategory = categories.map(cat => 
+                eskulData.filter(e => e.cat === cat).reduce((sum, e) => sum + e.registrants, 0)
+            );
+            const catColors = categories.map(cat => categoryColors[cat]);
+            
+            // Destroy existing chart if exists
+            if (categoryChart) {
+                categoryChart.destroy();
+            }
+            
+            categoryChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: categories.map(cat => cat.charAt(0).toUpperCase() + cat.slice(1)),
+                    datasets: [{
+                        data: votesByCategory,
+                        backgroundColor: catColors,
+                        borderColor: catColors.map(c => c),
+                        borderWidth: 2,
+                        hoverOffset: 15
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            position: 'right',
+                            labels: {
+                                font: {
+                                    family: "'Merriweather', serif",
+                                    size: 12
+                                },
+                                padding: 20,
+                                usePointStyle: true
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const label = context.label || '';
+                                    const value = context.raw || 0;
+                                    const total = votesByCategory.reduce((a, b) => a + b, 0);
+                                    const percentage = Math.round((value / total) * 100);
+                                    const regCount = regByCategory[categories.indexOf(label.toLowerCase())];
+                                    return `${label}: ${value} votes (${percentage}%), ${regCount} pendaftar`;
+                                }
+                            }
+                        }
+                    },
+                    cutout: '60%'
+                }
+            });
+        }
+
+        // NEW: Render Registration Chart (Top 10 by registrants)
+        function renderRegistrationChart() {
+            const ctx = document.getElementById('registrationChart').getContext('2d');
+            
+            // Sort by registrants
+            const sortedByRegistrants = [...eskulData].sort((a, b) => b.registrants - a.registrants).slice(0, 10);
+            
+            const labels = sortedByRegistrants.map(e => e.n);
+            const registrants = sortedByRegistrants.map(e => e.registrants);
+            const colors = sortedByRegistrants.map(e => e.col);
+            
+            // Destroy existing chart if exists
+            if (registrationChart) {
+                registrationChart.destroy();
+            }
+            
+            registrationChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Jumlah Pendaftar',
+                        data: registrants,
+                        backgroundColor: colors.map(c => c + 'CC'),
+                        borderColor: colors.map(c => c),
+                        borderWidth: 2,
+                        borderRadius: 8,
+                        borderSkipped: false
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        title: {
+                            display: false
+                        },
+                        tooltip: {
+                            callbacks: {
+                                afterLabel: function(context) {
+                                    const eskul = sortedByRegistrants[context.dataIndex];
+                                    return `Kategori: ${eskul.cat}\nVotes: ${eskul.votes}`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: 'Jumlah Pendaftar',
+                                font: {
+                                    family: "'Merriweather', serif",
+                                    size: 12
+                                }
+                            },
+                            grid: {
+                                color: 'rgba(0,0,0,0.05)'
+                            },
+                            ticks: {
+                                font: {
+                                    family: "'Merriweather', serif"
+                                }
+                            }
+                        },
+                        x: {
+                            grid: {
+                                display: false
+                            },
+                            ticks: {
+                                font: {
+                                    family: "'Merriweather', serif",
+                                    size: 11
+                                }
+                            }
+                        }
+                    },
+                    animation: {
+                        duration: 1000,
+                        easing: 'easeOutQuart'
+                    }
+                }
+            });
+        }
+
+        // NEW: Render Monthly Trend Chart
+        function renderMonthlyTrendChart() {
+            const ctx = document.getElementById('monthlyTrendChart').getContext('2d');
+            
+            // Get top 3 eskul
+            const top3Eskul = [...eskulData].sort((a, b) => b.registrants - a.registrants).slice(0, 3);
+            
+            const months = ['Bulan 1', 'Bulan 2', 'Bulan 3', 'Bulan 4'];
+            
+            // Destroy existing chart if exists
+            if (monthlyTrendChart) {
+                monthlyTrendChart.destroy();
+            }
+            
+            monthlyTrendChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: months,
+                    datasets: top3Eskul.map((e, i) => ({
+                        label: e.n,
+                        data: e.trend,
+                        borderColor: e.col,
+                        backgroundColor: e.col + '20',
+                        borderWidth: 2,
+                        tension: 0.4,
+                        fill: true,
+                        pointRadius: 4,
+                        pointBackgroundColor: e.col
+                    }))
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: {
+                                color: 'rgba(0,0,0,0.05)'
+                            },
+                            ticks: {
+                                font: {
+                                    family: "'Merriweather', serif",
+                                    size: 10
+                                }
+                            }
+                        },
+                        x: {
+                            grid: {
+                                color: 'rgba(0,0,0,0.05)'
+                            },
+                            ticks: {
+                                font: {
+                                    family: "'Merriweather', serif",
+                                    size: 10
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function sortPopular(criteria) {
+            const buttons = document.querySelectorAll('#popularList + .btn-group .btn');
+            buttons.forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            let sortedEskul;
+            if (criteria === 'votes') {
+                sortedEskul = [...eskulData].sort((a, b) => b.votes - a.votes);
+            } else {
+                sortedEskul = [...eskulData].sort((a, b) => b.registrants - a.registrants);
+            }
+            
+            const container = document.getElementById('popularList');
+            container.innerHTML = '';
+            
+            sortedEskul.slice(0, 10).forEach((e, index) => {
+                const rankClass = index < 3 ? `rank-${index + 1}` : 'rank-other';
+                const maxValue = Math.max(...sortedEskul.slice(0, 10).map(e => criteria === 'votes' ? e.votes : e.registrants));
+                const percentage = ((criteria === 'votes' ? e.votes : e.registrants) / maxValue) * 100;
+                
+                container.innerHTML += `
+                    <div class="popular-card">
+                        <div class="d-flex align-items-center">
+                            <div class="rank-badge ${rankClass}">${index + 1}</div>
+                            <div class="flex-grow-1">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <h5 class="fw-bold mb-1">${e.n}</h5>
+                                    <div class="text-end">
+                                        <div class="fw-bold text-primary">${criteria === 'votes' ? e.votes : e.registrants} ${criteria === 'votes' ? 'votes' : 'pendaftar'}</div>
+                                        <small class="text-muted">${criteria === 'votes' ? e.registrants : e.votes} ${criteria === 'votes' ? 'pendaftar' : 'votes'}</small>
+                                    </div>
+                                </div>
+                                <p class="text-muted small mb-2">${e.g} | ${e.j}</p>
+                                <div class="popularity-bar">
+                                    <div class="popularity-fill" style="width: ${percentage}%"></div>
+                                </div>
+                                <div class="d-flex justify-content-between mt-2">
+                                    <span class="badge" style="background: ${categoryColors[e.cat]}">${e.cat}</span>
+                                    <small class="text-muted">${percentage.toFixed(0)}%</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>`;
+            });
+        }
+
+        function filterPopular(category) {
+            const buttons = document.querySelectorAll('#tab-popular .btn-group-vertical .btn');
+            buttons.forEach(btn => btn.classList.remove('active'));
+            
+            if (category === 'all') {
+                document.querySelector('#tab-popular .btn-group-vertical .btn:first-child').classList.add('active');
+                renderPopularTab();
+                return;
+            }
+            
+            event.target.classList.add('active');
+            
+            const filteredEskul = eskulData.filter(e => e.cat === category).sort((a, b) => b.votes - a.votes);
+            const container = document.getElementById('popularList');
+            container.innerHTML = '';
+            
+            if (filteredEskul.length === 0) {
+                container.innerHTML = `
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle me-2"></i> Tidak ada data untuk kategori ini.
+                    </div>`;
+                return;
+            }
+            
+            filteredEskul.forEach((e, index) => {
+                const maxVotes = Math.max(...filteredEskul.map(e => e.votes));
+                const votePercentage = (e.votes / maxVotes) * 100;
+                
+                container.innerHTML += `
+                    <div class="popular-card">
+                        <div class="d-flex align-items-center">
+                            <div class="flex-grow-1">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <h5 class="fw-bold mb-1">${e.n}</h5>
+                                    <div class="text-end">
+                                        <div class="fw-bold text-primary">${e.votes} votes</div>
+                                        <small class="text-muted">${e.registrants} pendaftar</small>
+                                    </div>
+                                </div>
+                                <p class="text-muted small mb-2">${e.g} | ${e.j}</p>
+                                <div class="popularity-bar">
+                                    <div class="popularity-fill" style="width: ${votePercentage}%"></div>
+                                </div>
+                                <div class="d-flex justify-content-between mt-2">
+                                    <span class="badge" style="background: ${categoryColors[e.cat]}">${e.cat}</span>
+                                    <small class="text-muted">${votePercentage.toFixed(0)}% popularitas</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>`;
+            });
+        }
+
+        function refreshCharts() {
+            renderPopularTab();
+            Swal.fire({
+                icon: 'success',
+                title: 'Chart Diperbarui!',
+                text: 'Data statistik telah diperbarui',
+                confirmButtonColor: 'var(--primary)',
+                timer: 1500
+            });
+        }
+
+        function exportToExcel() {
+            // Prepare data for export
+            const exportData = eskulData.map(e => ({
+                'Nama Eskul': e.n,
+                'Kategori': e.cat,
+                'Pembimbing': e.g,
+                'Jadwal': e.j,
+                'Votes': e.votes,
+                'Pendaftar': e.registrants,
+                'Prestasi Terakhir': e.p,
+                'Instagram': e.ig
+            }));
+            
+            // Create worksheet
+            const ws = XLSX.utils.json_to_sheet(exportData);
+            
+            // Create workbook
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "Data Eskul");
+            
+            // Generate Excel file
+            XLSX.writeFile(wb, `Data_Eskul_SMANSA_${new Date().toISOString().split('T')[0]}.xlsx`);
+            
+            // Show success message
+            Swal.fire({
+                icon: 'success',
+                title: 'Data Diekspor!',
+                text: 'Data berhasil diekspor ke file Excel',
+                confirmButtonColor: 'var(--primary)',
+                timer: 2000
+            });
+        }
+
+        function exportToPDF() {
+            Swal.fire({
+                title: 'Membuat PDF...',
+                text: 'Sedang menyiapkan dokumen PDF',
+                allowOutsideClick: false,
+                didOpen: () => {
+                    Swal.showLoading();
+                }
+            });
+
+            // Use html2canvas to capture the content
+            html2canvas(document.getElementById('tab-popular')).then(canvas => {
+                const imgData = canvas.toDataURL('image/png');
+                const { jsPDF } = window.jspdf;
+                const pdf = new jsPDF('p', 'mm', 'a4');
+                const imgWidth = 210;
+                const pageHeight = 295;
+                const imgHeight = canvas.height * imgWidth / canvas.width;
+                let heightLeft = imgHeight;
+                let position = 0;
+
+                pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
+                heightLeft -= pageHeight;
+
+                while (heightLeft >= 0) {
+                    position = heightLeft - imgHeight;
+                    pdf.addPage();
+                    pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
+                    heightLeft -= pageHeight;
+                }
+
+                pdf.save(`Statistik_Eskul_SMANSA_${new Date().toISOString().split('T')[0]}.pdf`);
+                
+                Swal.fire({
+                    icon: 'success',
+                    title: 'PDF Terunduh!',
+                    text: 'Statistik telah diekspor ke PDF',
+                    confirmButtonColor: 'var(--primary)',
+                    timer: 2000
+                });
+            });
+        }
+
+        function exportToWhatsApp() {
+            // Prepare data for WhatsApp
+            let message = `*STATISTIK ESKUL SMAN 1 TARAKAN*\n`;
+            message += `Tanggal: ${new Date().toLocaleDateString('id-ID')}\n\n`;
+            message += `*Top 5 Eskul Terpopuler:*\n`;
+            
+            const sortedEskul = [...eskulData].sort((a, b) => b.votes - a.votes).slice(0, 5);
+            sortedEskul.forEach((e, i) => {
+                message += `${i+1}. ${e.n} - ${e.votes} votes (${e.registrants} pendaftar)\n`;
+            });
+            
+            message += `\n*Total Statistik:*\n`;
+            message += `• Total Eskul: ${eskulData.length}\n`;
+            message += `• Total Votes: ${totalVotes}\n`;
+            message += `• Total Pendaftar: ${totalRegistrants}\n\n`;
+            message += `_Data dari Portal Eskul SMAN 1 Tarakan_`;
+            
+            const encodedMessage = encodeURIComponent(message);
+            const whatsappUrl = `https://wa.me/?text=${encodedMessage}`;
+            
+            window.open(whatsappUrl, '_blank');
+        }
+
+        function startQuiz() {
+            currentQ = 0;
+            score = {};
+            selectedOption = null;
+            
+            document.getElementById('quiz-start').classList.add('hidden');
+            document.getElementById('quiz-main').classList.remove('hidden');
+            document.getElementById('next-btn').classList.add('hidden');
+            
+            showQ();
+        }
+
+        function showQ() {
+            const q = quizQuestions[currentQ];
+            document.getElementById('q-count').innerText = `Pertanyaan ${currentQ + 1}/${quizQuestions.length}`;
+            document.getElementById('q-text').innerText = q.q;
+            
+            // Update progress bar
+            const progress = ((currentQ) / quizQuestions.length) * 100;
+            document.getElementById('quiz-progress').style.width = `${progress}%`;
+            
+            const optDiv = document.getElementById('q-options'); 
+            optDiv.innerHTML = '';
+            
+            q.o.forEach((opt, idx) => {
+                const btn = document.createElement('div'); 
+                btn.className = 'quiz-option animate__animated animate__fadeInRight';
+                btn.style.animationDelay = `${idx * 0.1}s`;
+                btn.innerHTML = opt.t;
+                
+                btn.onclick = () => {
+                    // Remove previous selection
+                    document.querySelectorAll('.quiz-option').forEach(el => {
+                        el.classList.remove('selected');
+                    });
+                    
+                    // Add selection to clicked option
+                    btn.classList.add('selected');
+                    selectedOption = opt;
+                    
+                    // Show next button
+                    document.getElementById('next-btn').classList.remove('hidden');
+                };
+                
+                optDiv.appendChild(btn);
+            });
+        }
+
+        function nextQuestion() {
+            if (!selectedOption) return;
+            
+            score[selectedOption.c] = (score[selectedOption.c] || 0) + 1;
+            currentQ++;
+            
+            if (currentQ < quizQuestions.length) {
+                selectedOption = null;
+                document.getElementById('next-btn').classList.add('hidden');
+                showQ();
+            } else {
+                showResult();
+            }
+        }
+
+        function showResult() {
+            document.getElementById('quiz-main').classList.add('hidden');
+            document.getElementById('quiz-result').classList.remove('hidden');
+            
+            const winner = Object.keys(score).reduce((a, b) => score[a] > score[b] ? a : b);
+            document.getElementById('res-type').innerText = categoryNames[winner];
+            
+            // Find top 3 eskul in this category
+            const recommendedEskul = eskulData.filter(e => e.cat === winner)
+                                            .sort((a, b) => b.votes - a.votes)
+                                            .slice(0, 3);
+            
+            const res = recommendedEskul[0] || eskulData[0];
+            document.getElementById('result-icon').style.color = categoryColors[winner];
+            document.getElementById('result-icon').style.background = `${categoryColors[winner]}20`;
+            
+            document.getElementById('res-icon').innerHTML = `<i class="fa-solid ${res.i}"></i>`;
+            document.getElementById('res-icon').style.color = res.col;
+            document.getElementById('res-icon').style.background = `${res.col}20`;
+            document.getElementById('res-name').innerText = res.n;
+            document.getElementById('res-desc').innerText = res.desc;
+            
+            // Update recommendation box
+            const recBox = document.getElementById('recommendationBox');
+            recBox.innerHTML = `
+                <div class="alert alert-info">
+                    <h6 class="fw-bold">Berdasarkan tes minat:</h6>
+                    <ul class="mb-0">
+                        ${recommendedEskul.map(e => `<li><strong>${e.n}</strong> - ${e.votes} votes</li>`).join('')}
+                    </ul>
+                </div>`;
+        }
+
+        function restartQuiz() {
+            document.getElementById('quiz-result').classList.add('hidden');
+            document.getElementById('quiz-start').classList.remove('hidden');
+        }
+
+        function goToDaftarResult() { 
+            const resultName = document.getElementById('res-name').innerText;
+            showTab('daftar'); 
+            
+            // Find eskul ID from name
+            const recommendedEskul = eskulData.filter(e => e.cat === Object.keys(score).reduce((a, b) => score[a] > score[b] ? a : b))
+                                            .sort((a, b) => b.votes - a.votes)
+                                            .slice(0, 3);
+            
+            // Clear previous selections
+            selectedEskul.clear();
+            
+            // Add top recommendation
+            if (recommendedEskul.length > 0) {
+                selectedEskul.add(recommendedEskul[0].id);
+            }
+            
+            updateSelectedCounter();
+            updateSelectedList();
+            renderEskulSelection();
+            
+            document.getElementById('tab-daftar').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function unlockGate() {
+            document.getElementById('leftDoor').classList.add('open-left');
+            document.getElementById('rightDoor').classList.add('open-right');
+            document.getElementById('gateContent').classList.add('animate__fadeOut');
+            
+            setTimeout(() => {
+                document.getElementById('gate-overlay').remove();
+                
+                // Animate in the main content
+                document.querySelectorAll('.tab-content, .navbar').forEach(el => {
+                    el.classList.add('animate__animated', 'animate__fadeIn');
+                });
+                
+                // Play portal sound effect (optional)
+                playPortalSound();
+            }, 1200);
+        }
+
+        function playPortalSound() {
+            // This is a simulated sound effect - in production you would use actual audio files
+            try {
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                
+                oscillator.frequency.setValueAtTime(200, audioContext.currentTime);
+                oscillator.frequency.exponentialRampToValueAtTime(800, audioContext.currentTime + 0.5);
+                
+                gainNode.gain.setValueAtTime(0.1, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 1);
+                
+                oscillator.start();
+                oscillator.stop(audioContext.currentTime + 1);
+            } catch (e) {
+                console.log("Audio not supported");
+            }
+        }
+
+        function showTab(id) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(t => {
+                t.classList.add('hidden');
+                t.classList.remove('animate__fadeIn');
+            });
+            
+            // Remove active from all nav links
+            document.querySelectorAll('.nav-link').forEach(n => {
+                n.classList.remove('active');
+            });
+            
+            // Show selected tab
+            const selectedTab = document.getElementById('tab-'+id);
+            selectedTab.classList.remove('hidden');
+            selectedTab.classList.add('animate__animated', 'animate__fadeIn');
+            
+            // Add active to selected nav link
+            document.getElementById('nav-'+id).classList.add('active');
+            
+            // Special handling for each tab
+            switch(id) {
+                case 'popular':
+                    renderPopularTab();
+                    break;
+                case 'reminder':
+                    renderReminderTab();
+                    break;
+            }
+        }
+
+        function renderReminderTab() {
+            const container = document.getElementById('reminderList');
+            const upcomingContainer = document.getElementById('upcomingEskul');
+            
+            if (selectedEskul.size === 0) {
+                container.innerHTML = `
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle me-2"></i> Anda belum memilih eskul. Pilih eskul di tab Pendaftaran untuk melihat pengingat jadwal.
+                    </div>`;
+                upcomingContainer.innerHTML = `<p class="text-muted">Tidak ada jadwal eskul mendatang</p>`;
+                return;
+            }
+            
+            // Get selected eskul data
+            const selectedData = Array.from(selectedEskul).map(id => 
+                eskulData.find(e => e.id === id)
+            ).filter(e => e);
+            
+            // Create reminder cards
+            container.innerHTML = '';
+            selectedData.forEach(e => {
+                container.innerHTML += `
+                    <div class="reminder-card">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h5 class="fw-bold mb-1"><i class="fas ${e.i} me-2" style="color: ${e.col};"></i>${e.n}</h5>
+                                <p class="mb-1"><i class="far fa-clock me-2"></i>${e.j}</p>
+                                <p class="mb-0"><i class="fas fa-user-tie me-2"></i>${e.g}</p>
+                            </div>
+                            <div>
+                                <button class="btn btn-sm btn-outline-primary" onclick="showNotification('${e.n}', '${e.j}')">
+                                    <i class="fas fa-bell me-1"></i> Test Notifikasi
+                                </button>
+                            </div>
+                        </div>
+                    </div>`;
+            });
+            
+            // Show upcoming eskul (for next 3 days)
+            const days = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+            const today = new Date().getDay();
+            
+            upcomingContainer.innerHTML = '';
+            selectedData.forEach(e => {
+                const dayName = e.j.split(',')[0].trim();
+                const dayIndex = days.findIndex(d => d.toLowerCase() === dayName.toLowerCase());
+                
+                if (dayIndex !== -1) {
+                    const daysUntil = (dayIndex - today + 7) % 7;
+                    let dayText = '';
+                    
+                    if (daysUntil === 0) dayText = 'Hari ini';
+                    else if (daysUntil === 1) dayText = 'Besok';
+                    else dayText = `${daysUntil} hari lagi`;
+                    
+                    upcomingContainer.innerHTML += `
+                        <div class="alert alert-primary mb-2">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <strong>${e.n}</strong><br>
+                                    <small>${e.j}</small>
+                                </div>
+                                <div class="text-end">
+                                    <span class="badge bg-warning">${dayText}</span>
+                                </div>
+                            </div>
+                        </div>`;
+                }
+            });
+            
+            if (upcomingContainer.innerHTML === '') {
+                upcomingContainer.innerHTML = `<p class="text-muted">Tidak ada jadwal eskul mendatang</p>`;
+            }
+            
+            // Render schedule chart
+            renderScheduleChart(selectedData);
+        }
+
+        function renderScheduleChart(selectedData) {
+            const ctx = document.getElementById('scheduleChart').getContext('2d');
+            
+            // Group by day
+            const days = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'];
+            const dayCounts = days.map(day => 
+                selectedData.filter(e => e.j.includes(day)).length
+            );
+            
+            // Destroy existing chart if exists
+            if (scheduleChart) {
+                scheduleChart.destroy();
+            }
+            
+            scheduleChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: days,
+                    datasets: [{
+                        label: 'Jumlah Eskul',
+                        data: dayCounts,
+                        backgroundColor: days.map((_, i) => 
+                            `hsl(${i * 50}, 70%, 60%)`
+                        ),
+                        borderColor: days.map((_, i) => 
+                            `hsl(${i * 50}, 70%, 40%)`
+                        ),
+                        borderWidth: 2,
+                        borderRadius: 10
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        title: {
+                            display: true,
+                            text: 'Distribusi Jadwal Eskul Pilihan',
+                            font: {
+                                size: 16,
+                                family: "'Playfair Display', serif"
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                stepSize: 1,
+                                font: {
+                                    family: "'Merriweather', serif"
+                                }
+                            }
+                        },
+                        x: {
+                            ticks: {
+                                font: {
+                                    family: "'Merriweather', serif"
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function saveReminderSettings() {
+            reminderTime = parseInt(document.getElementById('reminderTime').value);
+            
+            Swal.fire({
+                icon: 'success',
+                title: 'Pengaturan Disimpan',
+                text: `Pengingat akan muncul ${reminderTime} menit sebelum jadwal`,
+                confirmButtonColor: 'var(--primary)',
+                timer: 2000
+            });
+        }
+
+        function showNotification(eskulName, schedule) {
+            if (Notification.permission === 'granted') {
+                new Notification(`Pengingat Eskul: ${eskulName}`, {
+                    body: `Jadwal: ${schedule}`,
+                    icon: 'https://cdn-icons-png.flaticon.com/512/3067/3067256.png'
+                });
+            } else if (Notification.permission !== 'denied') {
+                Notification.requestPermission().then(permission => {
+                    if (permission === 'granted') {
+                        new Notification(`Pengingat Eskul: ${eskulName}`, {
+                            body: `Jadwal: ${schedule}`,
+                            icon: 'https://cdn-icons-png.flaticon.com/512/3067/3067256.png'
+                        });
+                    }
+                });
+            }
+            
+            // Fallback to alert if notifications not supported
+            Swal.fire({
+                title: `Pengingat: ${eskulName}`,
+                text: `Jadwal: ${schedule}`,
+                icon: 'info',
+                confirmButtonColor: 'var(--primary)',
+                timer: 3000
+            });
+        }
+
+        // Update registration success display
+        function updateRegistrationSuccessDisplay() {
+            const successDiv = document.getElementById('registrationSuccess');
+            const emptyDiv = document.getElementById('registrationEmpty');
+            const successMessage = document.getElementById('successMessage');
+            
+            if (registeredData.length > 0) {
+                successDiv.classList.remove('hidden');
+                emptyDiv.classList.add('hidden');
+                
+                const latest = registeredData[registeredData.length - 1];
+                successMessage.innerHTML = `
+                    <strong>${latest.nama}</strong> (${latest.kelas})<br>
+                    <small>${latest.tanggal}</small>
+                `;
+            } else {
+                successDiv.classList.add('hidden');
+                emptyDiv.classList.remove('hidden');
+            }
+        }
+
+        // Show all registrations in modal
+        function showAllRegistrations() {
+            const modal = new bootstrap.Modal(document.getElementById('registrationsModal'));
+            const tableBody = document.getElementById('allRegistrationsTable');
+            
+            tableBody.innerHTML = '';
+            
+            if (registeredData.length === 0) {
+                tableBody.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="text-center text-muted">
+                            Belum ada data pendaftaran
+                        </td>
+                    </tr>`;
+            } else {
+                registeredData.forEach((reg, index) => {
+                    tableBody.innerHTML += `
+                        <tr>
+                            <td>${index + 1}</td>
+                            <td><strong>${reg.nama}</strong></td>
+                            <td>${reg.kelas}</td>
+                            <td>${reg.eskul}</td>
+                            <td>${reg.tanggal}</td>
+                            <td><span class="badge bg-success">Terkirim</span></td>
+                        </tr>`;
+                });
+            }
+            
+            modal.show();
+        }
+
+        // Export registrations to Excel
+        function exportRegistrationsToExcel() {
+            if (registeredData.length === 0) {
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Tidak Ada Data',
+                    text: 'Belum ada data pendaftaran untuk diekspor',
+                    confirmButtonColor: 'var(--primary)'
+                });
+                return;
+            }
+            
+            // Prepare data for export
+            const exportData = registeredData.map((reg, index) => ({
+                'No': index + 1,
+                'Nama': reg.nama,
+                'Kelas': reg.kelas,
+                'Eskul': reg.eskul,
+                'Alasan': reg.alasan,
+                'Tanggal': reg.tanggal,
+                'WhatsApp': reg.whatsapp || '-',
+                'Email': reg.email || '-'
+            }));
+            
+            // Create worksheet
+            const ws = XLSX.utils.json_to_sheet(exportData);
+            
+            // Create workbook
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "Pendaftaran");
+            
+            // Generate Excel file
+            XLSX.writeFile(wb, `Pendaftaran_Eskul_SMANSA_${new Date().toISOString().split('T')[0]}.xlsx`);
+            
+            // Show success message
+            Swal.fire({
+                icon: 'success',
+                title: 'Data Diekspor!',
+                text: 'Data pendaftaran berhasil diekspor ke Excel',
+                confirmButtonColor: 'var(--primary)',
+                timer: 2000
+            });
+        }
+
+        // Form submission handler
+        document.getElementById('regForm').onsubmit = function(e) {
+            e.preventDefault();
+            
+            if (selectedEskul.size === 0) {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Pilih Eskul',
+                    text: 'Silakan pilih minimal 1 ekstrakurikuler',
+                    confirmButtonColor: 'var(--primary)'
+                });
+                return;
+            }
+            
+            const nama = document.getElementById('regNama').value;
+            const kelas = document.getElementById('regKelas').value;
+            const whatsapp = document.getElementById('regWhatsApp').value;
+            const email = document.getElementById('regEmail').value || '-';
+            const alasan = document.getElementById('regAlasan').value || "Tidak ada alasan spesifik";
+            
+            // Get selected eskul data
+            const selectedEskulData = Array.from(selectedEskul).map(id => 
+                eskulData.find(e => e.id === id)
+            ).filter(e => e);
+            
+            // Prepare registration data
+            const registration = {
+                id: Date.now(),
+                nama: nama,
+                kelas: kelas,
+                whatsapp: whatsapp,
+                email: email,
+                eskul: selectedEskulData.map(e => e.n).join(', '),
+                alasan: alasan,
+                tanggal: new Date().toLocaleDateString('id-ID', { 
+                    weekday: 'long', 
+                    year: 'numeric', 
+                    month: 'long', 
+                    day: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                }),
+                eskulData: selectedEskulData
+            };
+            
+            // Add to registered data
+            registeredData.push(registration);
+            
+            // Update eskul registrant counts
+            selectedEskulData.forEach(e => {
+                e.registrants += 1;
+                totalRegistrants += 1;
+            });
+            
+            // Update stats
+            initStats();
+            
+            // Show success message
+            Swal.fire({
+                title: '🎉 Pendaftaran Berhasil!',
+                html: `
+                    <div class="text-start">
+                        <p><strong>Nama:</strong> ${nama}</p>
+                        <p><strong>Kelas:</strong> ${kelas}</p>
+                        <p><strong>WhatsApp:</strong> ${whatsapp}</p>
+                        <p><strong>Eskul Terpilih:</strong></p>
+                        <ul>
+                            ${selectedEskulData.map(e => `<li>${e.n} (${e.j})</li>`).join('')}
+                        </ul>
+                        <p class="mt-3">Data telah disimpan di sistem.</p>
+                    </div>
+                `,
+                icon: 'success',
+                confirmButtonText: 'OK',
+                confirmButtonColor: 'var(--primary)',
+                showClass: { popup: 'animate__animated animate__backInDown' },
+                hideClass: { popup: 'animate__animated animate__backOutDown' }
+            }).then(() => {
+                // Reset form
+                this.reset();
+                selectedEskul.clear();
+                updateSelectedCounter();
+                updateSelectedList();
+                renderEskulSelection();
+                
+                // Show celebration
+                showConfetti();
+                
+                // Update reminder tab if visible
+                if (document.getElementById('tab-reminder').classList.contains('hidden') === false) {
+                    renderReminderTab();
+                }
+                
+                // Update stats and charts
+                if (document.getElementById('tab-popular').classList.contains('hidden') === false) {
+                    renderPopularTab();
+                }
+                
+                // Update success display
+                updateRegistrationSuccessDisplay();
+            });
+        };
+
+        // Send to WhatsApp function
+        function sendToWhatsApp() {
+            if (selectedEskul.size === 0) {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Pilih Eskul',
+                    text: 'Silakan pilih eskul terlebih dahulu',
+                    confirmButtonColor: 'var(--primary)'
+                });
+                return;
+            }
+            
+            const nama = document.getElementById('regNama').value;
+            const kelas = document.getElementById('regKelas').value;
+            const whatsapp = document.getElementById('regWhatsApp').value;
+            const alasan = document.getElementById('regAlasan').value || "Tidak ada alasan spesifik";
+            
+            if (!nama || !kelas || !whatsapp) {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Data Belum Lengkap',
+                    text: 'Harap lengkapi nama, kelas, dan WhatsApp',
+                    confirmButtonColor: 'var(--primary)'
+                });
+                return;
+            }
+            
+            // Get selected eskul data
+            const selectedEskulData = Array.from(selectedEskul).map(id => 
+                eskulData.find(e => e.id === id)
+            ).filter(e => e);
+            
+            // Use the first eskul's WhatsApp number
+            const primaryEskul = selectedEskulData[0];
+            const noWA = primaryEskul.wa;
+            const eskulList = selectedEskulData.map(e => `• ${e.n} (${e.j}) - Pembimbing: ${e.g}`).join('\n');
+            
+            const pesan = `*PENDAFTARAN ESKUL SMAN 1 TARAKAN*\n\n` +
+                         `Nama: *${nama}*\n` +
+                         `Kelas: *${kelas}*\n` +
+                         `WhatsApp: ${whatsapp}\n\n` +
+                         `*Pilihan Eskul:*\n${eskulList}\n\n` +
+                         `*Alasan Bergabung:*\n${alasan}\n\n` +
+                         `_Pendaftaran via Portal Eskul Digital SMAN 1 Tarakan_`;
+            
+            const linkWA = `https://wa.me/${noWA}?text=${encodeURIComponent(pesan)}`;
+
+            // Show confirmation
+            Swal.fire({
+                title: 'Kirim ke WhatsApp?',
+                html: `
+                    <div class="text-start">
+                        <p>Data akan dikirim ke WhatsApp pengurus:</p>
+                        <p><strong>${primaryEskul.n}</strong></p>
+                        <p>Pastikan data sudah benar:</p>
+                        <ul>
+                            <li>Nama: ${nama}</li>
+                            <li>Kelas: ${kelas}</li>
+                            <li>${selectedEskulData.length} eskul terpilih</li>
+                        </ul>
+                    </div>
+                `,
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonText: 'Ya, Kirim',
+                cancelButtonText: 'Periksa Lagi',
+                confirmButtonColor: 'var(--primary)'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    // Also save locally
+                    const registration = {
+                        id: Date.now(),
+                        nama: nama,
+                        kelas: kelas,
+                        whatsapp: whatsapp,
+                        email: document.getElementById('regEmail').value || '-',
+                        eskul: selectedEskulData.map(e => e.n).join(', '),
+                        alasan: alasan,
+                        tanggal: new Date().toLocaleDateString('id-ID'),
+                        eskulData: selectedEskulData
+                    };
+                    
+                    registeredData.push(registration);
+                    
+                    // Update eskul registrant counts
+                    selectedEskulData.forEach(e => {
+                        e.registrants += 1;
+                        totalRegistrants += 1;
+                    });
+                    
+                    // Update stats
+                    initStats();
+                    
+                    // Open WhatsApp
+                    window.open(linkWA, '_blank');
+                    
+                    // Show success
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Berhasil Dikirim!',
+                        text: 'Data telah dikirim ke WhatsApp dan disimpan di sistem',
+                        confirmButtonColor: 'var(--primary)',
+                        timer: 2000
+                    });
+                    
+                    // Reset form
+                    document.getElementById('regForm').reset();
+                    selectedEskul.clear();
+                    updateSelectedCounter();
+                    updateSelectedList();
+                    renderEskulSelection();
+                    
+                    // Show celebration
+                    showConfetti();
+                    
+                    // Update displays
+                    updateRegistrationSuccessDisplay();
+                }
+            });
+        }
+
+        // Confetti effect
+        function showConfetti() {
+            const confettiCount = 150;
+            const confettiColors = ['#1e88e5', '#64b5f6', '#ff9800', '#ffffff', '#1565c0'];
+            
+            for (let i = 0; i < confettiCount; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.style.position = 'fixed';
+                confetti.style.width = Math.random() * 10 + 5 + 'px';
+                confetti.style.height = Math.random() * 10 + 5 + 'px';
+                confetti.style.backgroundColor = confettiColors[Math.floor(Math.random() * confettiColors.length)];
+                confetti.style.borderRadius = Math.random() > 0.5 ? '50%' : '0';
+                confetti.style.left = Math.random() * 100 + 'vw';
+                confetti.style.top = '-20px';
+                confetti.style.zIndex = '9999';
+                confetti.style.pointerEvents = 'none';
+                confetti.style.transform = `rotate(${Math.random() * 360}deg)`;
+                
+                document.body.appendChild(confetti);
+                
+                // Animation
+                const animation = confetti.animate([
+                    { transform: 'translateY(0) rotate(0deg)', opacity: 1 },
+                    { transform: `translateY(${window.innerHeight + 100}px) rotate(${Math.random() * 720}deg)`, opacity: 0 }
+                ], {
+                    duration: 2000 + Math.random() * 2000,
+                    easing: 'cubic-bezier(0.215, 0.610, 0.355, 1)'
+                });
+                
+                animation.onfinish = () => confetti.remove();
+            }
+        }
+
+        // Initialize on load
+        window.onload = function() {
+            renderHome();
+            
+            // Request notification permission
+            if ('Notification' in window) {
+                Notification.requestPermission();
+            }
+            
+            // Add hover-grow class to all buttons
+            document.querySelectorAll('button').forEach(btn => {
+                btn.classList.add('hover-grow');
+            });
+            
+            // Add floating animation to some elements
+            document.querySelectorAll('.eskul-card').forEach((card, i) => {
+                if (i % 3 === 0) {
+                    card.classList.add('floating');
+                    card.style.animationDelay = `${i * 0.2}s`;
+                }
+            });
+        };
+
+        // Helper function to remove eskul selection
+        function removeEskulSelection(id) {
+            selectedEskul.delete(id);
+            updateSelectedCounter();
+            updateSelectedList();
+            renderEskulSelection();
+        }
+    </script>
+</body>
+</html>s
